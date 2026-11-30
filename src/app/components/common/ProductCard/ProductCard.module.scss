@@ -1,3 +1,20 @@
 .scope {
   // Estilos de la tarjeta de producto
 }
+
+.saleMode {
+  display: inline-block;
+  margin: 0.4rem 0;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--component-border-radius);
+  background: var(--surface);
+  color: var(--accent-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.saleNote {
+  margin: 0.4rem 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}

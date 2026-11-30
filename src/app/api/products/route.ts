@@ -160,6 +160,10 @@ export async function POST(request: Request) {
   const price = Number(body.price ?? 0);
   const cost = Number(body.cost ?? 0);
   const stock = Number(body.stock ?? 0);
+  const saleMode = body.saleMode;
+  if (saleMode !== undefined && saleMode !== null && saleMode !== "piece" && saleMode !== "set") {
+    return NextResponse.json({ message: "La modalidad de venta no es válida." }, { status: 400 });
+  }
 
   if (!code || !name || !series || !category) {
     return NextResponse.json(
@@ -215,6 +219,7 @@ export async function POST(request: Request) {
       precio: price,
       costo: cost,
       caja: shortDescription,
+      ...(saleMode ? { sale_mode: saleMode } : {}),
     };
 
     const { data, error } = await client

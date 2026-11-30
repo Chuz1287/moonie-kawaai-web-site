@@ -29,6 +29,10 @@ set categorias = array[btrim(tipo)]
 where cardinality(categorias) = 0
   and nullif(btrim(tipo), '') is not null;
 
+alter table public.products
+  add column if not exists sale_mode text
+    check (sale_mode in ('piece', 'set'));
+
 create table if not exists public.product_categories (
   name text primary key,
   created_at timestamptz not null default now()
@@ -416,6 +420,9 @@ create table if not exists public.catalog_template_prices (
   updated_at timestamptz not null default now(),
   primary key (template_id, product_code)
 );
+
+alter table public.catalog_templates
+  add column if not exists excluded_product_codes text[] not null default '{}';
 
 create index if not exists idx_catalog_template_prices_product_code
   on public.catalog_template_prices (product_code);

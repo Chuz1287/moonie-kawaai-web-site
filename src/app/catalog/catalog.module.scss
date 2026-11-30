@@ -286,6 +286,14 @@
   padding: 1.25rem 0;
 }
 
+.saleMode {
+  margin: 0.45rem 0 0;
+  color: #743e59;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
 .gallery {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 92px;

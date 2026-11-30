@@ -61,6 +61,7 @@ export default function CatalogPage() {
   const [exportProgress, setExportProgress] = useState("");
   const [pricePercentage, setPricePercentage] = useState("");
   const [productPrices, setProductPrices] = useState<Record<string, string>>({});
+  const [excludedCodes, setExcludedCodes] = useState<string[]>([]);
   const [templates, setTemplates] = useState<CatalogTemplate[]>([]);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
   const [templatesLoading, setTemplatesLoading] = useState(true);
@@ -91,6 +92,7 @@ export default function CatalogPage() {
           setAppliedTemplate(initial);
           setPricePercentage(toDraftPercentage(initial.percentageAdjustment));
           setProductPrices(toDraftPrices(initial.prices));
+          setExcludedCodes(initial.excludedProductCodes ?? []);
         }
       } catch (loadError) {
         if (!cancelled) {
@@ -151,7 +153,7 @@ export default function CatalogPage() {
     [imagesByProduct, products]
   );
 
-  const catalogProducts = useMemo(
+  const eligibleProducts = useMemo(
     () =>
       productImages
         .map(({ product, images }) => ({
@@ -175,6 +177,11 @@ export default function CatalogPage() {
           });
         }),
     [failedImages, productImages]
+  );
+
+  const catalogProducts = useMemo(
+    () => eligibleProducts.filter(({ product }) => !product.code || !excludedCodes.includes(product.code)),
+    [eligibleProducts, excludedCodes]
   );
 
   const exportCatalog = useCallback(async (mode: ExportMode) => {
@@ -319,6 +326,7 @@ export default function CatalogPage() {
     setAppliedTemplate(template);
     setPricePercentage(toDraftPercentage(template.percentageAdjustment));
     setProductPrices(toDraftPrices(template.prices));
+    setExcludedCodes(template.excludedProductCodes ?? []);
     setTemplateDirty(false);
     setTemplateStatus(null);
   };
@@ -335,6 +343,7 @@ export default function CatalogPage() {
         body: JSON.stringify({
           percentageAdjustment: currentPercentage(),
           prices: currentPrices(),
+          excludedProductCodes: excludedCodes,
         }),
       });
       const result = (await response.json()) as CatalogTemplatesResponse;
@@ -346,6 +355,7 @@ export default function CatalogPage() {
       setAppliedTemplate(saved);
       setPricePercentage(toDraftPercentage(saved.percentageAdjustment));
       setProductPrices(toDraftPrices(saved.prices));
+      setExcludedCodes(saved.excludedProductCodes ?? []);
       setTemplateDirty(false);
       setTemplateStatus(`Catálogo "${saved.name}" guardado.`);
     } catch (saveError) {
@@ -369,6 +379,7 @@ export default function CatalogPage() {
           name,
           percentageAdjustment: currentPercentage(),
           prices: currentPrices(),
+          excludedProductCodes: excludedCodes,
         }),
       });
       const result = (await response.json()) as CatalogTemplatesResponse;
@@ -383,6 +394,7 @@ export default function CatalogPage() {
       setAppliedTemplate(created);
       setPricePercentage(toDraftPercentage(created.percentageAdjustment));
       setProductPrices(toDraftPrices(created.prices));
+      setExcludedCodes(created.excludedProductCodes ?? []);
       setTemplateDirty(false);
       setNewTemplateName("");
       setTemplateStatus(`Catálogo "${created.name}" creado con los precios actuales.`);
@@ -412,6 +424,7 @@ export default function CatalogPage() {
       setAppliedTemplate(next);
       setPricePercentage(toDraftPercentage(next?.percentageAdjustment ?? null));
       setProductPrices(toDraftPrices(next?.prices ?? {}));
+      setExcludedCodes(next?.excludedProductCodes ?? []);
       setTemplateDirty(false);
       setTemplateStatus(`Catálogo "${selectedTemplate.name}" eliminado.`);
     } catch (deleteError) {
@@ -456,7 +469,7 @@ export default function CatalogPage() {
     );
   }
 
-  if (catalogProducts.length === 0) {
+  if (eligibleProducts.length === 0) {
     return (
       <main className={styles.state}>
         <p>No hay productos con stock e imágenes disponibles para incluir en el catálogo.</p>
@@ -476,7 +489,7 @@ export default function CatalogPage() {
           type="button"
           className={styles.webButton}
           onClick={() => void exportCatalog("web")}
-          disabled={exporting || hasInvalidCatalogPrice}
+          disabled={exporting || hasInvalidCatalogPrice || catalogProducts.length === 0}
         >
           {exporting && exportMode === "web"
             ? <LoaderCircle size={17} className={styles.spinner} aria-hidden="true" />
@@ -487,7 +500,7 @@ export default function CatalogPage() {
           type="button"
           className={styles.printButton}
           onClick={() => void exportCatalog("print")}
-          disabled={exporting || hasInvalidCatalogPrice}
+          disabled={exporting || hasInvalidCatalogPrice || catalogProducts.length === 0}
         >
           {exporting && exportMode === "print"
             ? <LoaderCircle size={17} className={styles.spinner} aria-hidden="true" />
@@ -579,6 +592,32 @@ export default function CatalogPage() {
           </label>
           <p>Usa un valor negativo para descontar o uno positivo para aumentar. Se aplica a los productos sin precio especial.</p>
           <details>
+            <summary>Excluir productos del catálogo ({excludedCodes.length} excluidos)</summary>
+            <p>Los productos marcados no aparecen en la vista previa ni en los PDF. Se guardan con el catálogo.</p>
+            <div className={styles.productPrices}>
+              {eligibleProducts.filter(({ product }) => Boolean(product.code)).map(({ product }) => {
+                const code = product.code ?? "";
+                return (
+                  <label key={product.id}>
+                    <span>{product.name}</span>
+                    <input
+                      type="checkbox"
+                      checked={excludedCodes.includes(code)}
+                      onChange={(event) => {
+                        setExcludedCodes((current) =>
+                          event.target.checked
+                            ? [...current, code]
+                            : current.filter((item) => item !== code)
+                        );
+                        setTemplateDirty(true);
+                      }}
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          </details>
+          <details>
             <summary>Editar precios por producto (MXN)</summary>
             <p>El precio manual tiene prioridad. Deja el campo vacío para usar el ajuste general del catálogo.</p>
             <div className={styles.productPrices}>
@@ -638,6 +677,13 @@ export default function CatalogPage() {
                 {product.series ? (
                   <p className={styles.productSeries}>{product.series}</p>
                 ) : null}
+                {product.saleMode && (
+                  <p className={styles.saleMode}>
+                    {product.saleMode === "piece"
+                      ? "Venta por pieza · La foto muestra opciones; el precio es por una sola pieza."
+                      : "Set completo · El precio corresponde al conjunto."}
+                  </p>
+                )}
               </header>
 
               <section className={styles.productSection} aria-label={`Fotos de ${product.name}`}>
@@ -701,13 +747,15 @@ export default function CatalogPage() {
                 </div>
                 <div className={`${styles.detailCard} ${styles.priceCard}`}>
                   <span className={styles.detailIcon} aria-hidden="true">✦</span>
-                  <span className={styles.detailLabel}>Precio</span>
-                  <strong>{money.format(catalogPrice(product))}</strong>
+                  <span className={styles.detailLabel}>
+                    {product.saleMode === "piece" ? "Precio por pieza" : product.saleMode === "set" ? "Precio por set" : "Precio"}
+                  </span>
+                  <strong>{money.format(catalogPrice(product))}{product.saleMode === "piece" ? " c/u" : ""}</strong>
                 </div>
                 <div className={styles.detailCard}>
                   <span className={styles.detailIcon} aria-hidden="true">♡</span>
                   <span className={styles.detailLabel}>Existencias</span>
-                  <strong>{product.stock} {product.stock === 1 ? "pieza" : "piezas"}</strong>
+                  <strong>{product.stock} {product.saleMode === "set" ? (product.stock === 1 ? "set" : "sets") : (product.stock === 1 ? "pieza" : "piezas")}</strong>
                 </div>
                 <div className={styles.detailCard}>
                   <span className={styles.detailIcon} aria-hidden="true">▣</span>

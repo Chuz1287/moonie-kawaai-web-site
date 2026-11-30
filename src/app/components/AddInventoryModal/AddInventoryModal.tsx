@@ -37,6 +37,7 @@ const emptyForm = {
   price: "" as number | "",
   cost: "" as number | "",
   image: "",
+  saleMode: "",
 };
 
 function CategorySelector({ options, selected, onChange }: CategorySelectorProps) {
@@ -247,6 +248,7 @@ export default function AddInventoryModal({
         price: sourceItem.price,
         cost: sourceItem.cost ?? 0,
         image: sourceItem.image,
+        saleMode: sourceItem.saleMode ?? "",
       }
     : emptyForm);
   const [loading, setLoading] = useState(false);
@@ -277,6 +279,9 @@ export default function AddInventoryModal({
     const stock = formData.stock === "" ? 0 : formData.stock;
     const price = formData.price === "" ? 0 : formData.price;
     const cost = formData.cost === "" ? 0 : formData.cost;
+    const saleMode = formData.saleMode === "piece" || formData.saleMode === "set"
+      ? formData.saleMode
+      : null;
 
     if (!code || !name || !series || !category) {
       setError("El código, nombre, serie y categoría son obligatorios.");
@@ -304,6 +309,7 @@ export default function AddInventoryModal({
         image: formData.image,
         stock,
         price,
+        saleMode,
         cost,
         description: "",
       }, editingItem?.id);
@@ -469,9 +475,26 @@ export default function AddInventoryModal({
               stock: e.target.value === "" ? "" : Number.parseInt(e.target.value, 10),
             })}
           />
+          <label className={styles.fieldGroup}>
+            Modalidad de venta
+            <select
+              value={formData.saleMode}
+              onChange={(event) => setFormData({ ...formData, saleMode: event.target.value })}
+              disabled={loading}
+            >
+              <option value="">Sin especificar</option>
+              <option value="piece">Por pieza</option>
+              <option value="set">Set completo</option>
+            </select>
+          </label>
+          <p className={styles.categoryHint}>
+            Por pieza: el precio corresponde a una sola pieza, aunque la foto muestre varias opciones.
+            Set completo: el precio corresponde al conjunto.
+          </p>
           <input
             type="number"
-            placeholder="Precio de venta"
+            placeholder={formData.saleMode === "piece" ? "Precio por pieza (c/u)" : formData.saleMode === "set" ? "Precio por set" : "Precio de venta"}
+            aria-label={formData.saleMode === "piece" ? "Precio por pieza (c/u)" : formData.saleMode === "set" ? "Precio por set" : "Precio de venta"}
             min="0"
             step="0.01"
             value={formData.price}

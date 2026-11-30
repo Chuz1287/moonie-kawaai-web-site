@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Product } from "@/types/store";
 import type { InventoryFormValues } from "./AddInventoryModal/AddInventoryModal.logic";
+import { compareProductsBySeriesAndCode } from "@/lib/product-order";
 
 export interface InventoryItem extends Product {}
 
@@ -30,7 +31,7 @@ export interface InventoryDashboardModel {
   refreshInventory: () => Promise<void>;
   handleAddStock: (productId: string, quantity: number) => Promise<void>;
   handleRemoveItem: (productId: string) => Promise<void>;
-  handleAddItem: (item: Omit<InventoryItem, "id" | "slug" | "gallery" | "featured"> & { series?: string }) => Promise<void>;
+  handleAddItem: (item: InventoryFormValues) => Promise<void>;
   handleEditItem: (productId: string, item: InventoryFormValues) => Promise<void>;
   filteredItems: InventoryItem[];
   inventorySummary: InventorySummary;
@@ -119,7 +120,7 @@ export function useInventoryDashboard(): InventoryDashboardModel {
     }
   };
 
-  const handleAddItem = async (item: Omit<InventoryItem, "id" | "slug" | "gallery" | "featured">) => {
+  const handleAddItem = async (item: InventoryFormValues) => {
     try {
       const response = await fetch("/api/products", {
         method: "POST",
@@ -185,7 +186,7 @@ export function useInventoryDashboard(): InventoryDashboardModel {
       );
       const matchesStockView = showOutOfStock ? item.stock <= 0 : item.stock > 0;
       return matchesSearch && matchesStockView;
-    });
+    }).sort(compareProductsBySeriesAndCode);
   }, [items, searchQuery, showOutOfStock]);
 
   const totalProductCount = items.length;

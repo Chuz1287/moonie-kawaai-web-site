@@ -6,6 +6,7 @@ export type Product = {
   description: string;
   shortDescription: string;
   price: number;
+  saleMode?: "piece" | "set";
   cost?: number;
   compareAtPrice?: number;
   stock: number;

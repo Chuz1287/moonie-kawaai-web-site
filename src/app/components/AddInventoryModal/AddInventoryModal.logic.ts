@@ -2,8 +2,9 @@ import type { InventoryItem } from "../InventoryDashboard.logic";
 
 export type InventoryFormValues = Omit<
   InventoryItem,
-  "id" | "slug" | "gallery" | "featured" | "coverImage" | "category" | "categories"
+  "id" | "slug" | "gallery" | "featured" | "coverImage" | "category" | "categories" | "saleMode"
 > & {
+  saleMode: InventoryItem["saleMode"] | null;
   code: string;
   category: string;
   categories: string[];

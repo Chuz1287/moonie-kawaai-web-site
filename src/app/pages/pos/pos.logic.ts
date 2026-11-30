@@ -12,6 +12,7 @@ import {
 import type { CartItem, Product } from "@/types/store";
 import type { EventPerformance } from "@/types/events";
 import { useToast } from "@/components/Toast";
+import { compareProductsBySeriesAndCode } from "@/lib/product-order";
 
 // Catalog utilities
 function normalizeCatalogSearchText(value: string): string {
@@ -22,7 +23,9 @@ function normalizeCatalogSearchText(value: string): string {
 }
 
 export function filterCatalogProducts(products: Product[], search: string): Product[] {
-  const availableProducts = products.filter((product) => product.stock > 0);
+  const availableProducts = products
+    .filter((product) => product.stock > 0)
+    .sort(compareProductsBySeriesAndCode);
 
   if (!search.trim()) {
     return availableProducts.slice(0, 6);
