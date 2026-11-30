@@ -71,6 +71,16 @@ porcentaje general o fijar precios por producto. El precio manual tiene
 prioridad y los ajustes solo se aplican al catálogo, no al inventario ni al POS.
 En el POS, toca o haz clic en la foto para ampliarla; selecciona el resto de
 la tarjeta para agregar el producto al carrito.
+En POS e Inventario, las tarjetas se ordenan por serie y, dentro de cada serie,
+por código ascendente (por ejemplo, `FIG-2` antes de `FIG-10`), no por nombre.
+Los productos sin serie o sin código quedan al final de su grupo.
+
+Al agregar, editar o copiar un producto en Inventario, puedes seleccionar
+**Por pieza** o **Set completo** en **Modalidad de venta**. Las tarjetas de
+Productos y el catálogo (vista previa y ambos PDF) indican la modalidad y si el
+precio es por pieza (`c/u`) o por set. Una foto con varias opciones no implica
+que todas estén incluidas cuando se selecciona **Por pieza**. **Sin especificar**
+conserva la presentación anterior; no se reclasifican los productos existentes.
 
 ## Migraciones de Supabase
 
@@ -78,6 +88,9 @@ Antes de desplegar cambios de esquema, ejecuta en el SQL Editor de Supabase las
 migraciones pendientes de `supabase/migrations/` en orden por fecha. La migración
 `20261111_add_multiple_product_categories.sql` agrega la lista de categorías por
 producto y conserva la columna `tipo` como categoría principal para las imágenes.
+Ejecuta también `20261130_add_product_sale_mode.sql` para guardar la modalidad
+de venta. Este campo es informativo: no cambia precios, cantidades ni el
+descuento de existencias del POS.
 
 ## Comandos
 

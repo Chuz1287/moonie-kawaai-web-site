@@ -120,6 +120,7 @@ export function mapSupabaseProduct(row: Record<string, unknown>): Product {
       .filter(Boolean)
       .join(" • ") || "Artículo disponible",
     price: Number.isFinite(price) ? price : 0,
+    saleMode: row.sale_mode === "piece" || row.sale_mode === "set" ? row.sale_mode : undefined,
     cost: Number.isFinite(normalizedCost) ? normalizedCost : 0,
     compareAtPrice: rawCost > 0 && rawCost > price ? rawCost : undefined,
     stock: Number.isFinite(stock) ? stock : 0,

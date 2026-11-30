@@ -5,12 +5,14 @@ export type CatalogTemplate = {
   name: string;
   percentageAdjustment: number | null;
   prices: Record<string, number>;
+  excludedProductCodes: string[];
 };
 
 export type CatalogTemplateInput = {
   name?: unknown;
   percentageAdjustment?: unknown;
   prices?: unknown;
+  excludedProductCodes?: unknown;
 };
 
 export class CatalogTemplateValidationError extends Error {}
@@ -19,6 +21,7 @@ type TemplateRow = {
   id: string;
   name: string;
   percentage_adjustment: number | string | null;
+  excluded_product_codes?: string[] | null;
   catalog_template_prices?: { product_code: string; price: number | string }[] | null;
 };
 
@@ -90,6 +93,13 @@ function parsePrices(value: unknown): Record<string, number | null> {
   return prices;
 }
 
+function parseExcludedCodes(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    throw new CatalogTemplateValidationError("Los productos excluidos no son válidos.");
+  }
+  return [...new Set(value.map((code) => String(code ?? "").trim()).filter(Boolean))];
+}
+
 function toTemplate(row: TemplateRow): CatalogTemplate {
   const prices: Record<string, number> = {};
   for (const price of row.catalog_template_prices ?? []) {
@@ -101,11 +111,12 @@ function toTemplate(row: TemplateRow): CatalogTemplate {
     percentageAdjustment:
       row.percentage_adjustment === null ? null : Number(row.percentage_adjustment),
     prices,
+    excludedProductCodes: row.excluded_product_codes ?? [],
   };
 }
 
 const templateSelect =
-  "id, name, percentage_adjustment, catalog_template_prices(product_code, price)";
+  "id, name, percentage_adjustment, excluded_product_codes, catalog_template_prices(product_code, price)";
 
 export async function listCatalogTemplates(): Promise<CatalogTemplate[]> {
   const { data, error } = await getClient()
@@ -123,6 +134,8 @@ export async function createCatalogTemplate(input: CatalogTemplateInput): Promis
     .insert({
       name: parseName(input.name),
       percentage_adjustment: parsePercentage(input.percentageAdjustment),
+      excluded_product_codes:
+        input.excludedProductCodes === undefined ? [] : parseExcludedCodes(input.excludedProductCodes),
     })
     .select("id")
     .single();
@@ -145,6 +158,9 @@ export async function updateCatalogTemplate(
   if (input.name !== undefined) templateUpdate.name = parseName(input.name);
   if (input.percentageAdjustment !== undefined) {
     templateUpdate.percentage_adjustment = parsePercentage(input.percentageAdjustment);
+  }
+  if (input.excludedProductCodes !== undefined) {
+    templateUpdate.excluded_product_codes = parseExcludedCodes(input.excludedProductCodes);
   }
 
   const { error: updateError } = await client
