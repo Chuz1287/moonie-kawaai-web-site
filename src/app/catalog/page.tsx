@@ -29,6 +29,17 @@ function toDraftPrices(prices: Record<string, number>): Record<string, string> {
   return Object.fromEntries(Object.entries(prices).map(([code, price]) => [code, String(price)]));
 }
 
+function matchesProductSearch(product: Product, search: string): boolean {
+  const normalize = (value: string) => value
+    .trim()
+    .toLocaleLowerCase("es-MX")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  const term = normalize(search);
+  return [product.name, product.code, product.series]
+    .some((value) => normalize(value ?? "").includes(term));
+}
+
 const money = new Intl.NumberFormat("es-MX", {
   style: "currency",
   currency: "MXN",
@@ -62,6 +73,8 @@ export default function CatalogPage() {
   const [pricePercentage, setPricePercentage] = useState("");
   const [productPrices, setProductPrices] = useState<Record<string, string>>({});
   const [excludedCodes, setExcludedCodes] = useState<string[]>([]);
+  const [exclusionSearch, setExclusionSearch] = useState("");
+  const [priceSearch, setPriceSearch] = useState("");
   const [templates, setTemplates] = useState<CatalogTemplate[]>([]);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
   const [templatesLoading, setTemplatesLoading] = useState(true);
@@ -183,6 +196,12 @@ export default function CatalogPage() {
     () => eligibleProducts.filter(({ product }) => !product.code || !excludedCodes.includes(product.code)),
     [eligibleProducts, excludedCodes]
   );
+
+  const exclusionProducts = eligibleProducts.filter(({ product }) =>
+    Boolean(product.code) && matchesProductSearch(product, exclusionSearch)
+  );
+  const priceProducts = catalogProducts.filter(({ product }) => Boolean(product.code));
+  const hasPriceSearchResults = priceProducts.some(({ product }) => matchesProductSearch(product, priceSearch));
 
   const exportCatalog = useCallback(async (mode: ExportMode) => {
     if (exporting || !priceForm.current?.reportValidity()) return;
@@ -518,6 +537,11 @@ export default function CatalogPage() {
           if (target instanceof HTMLInputElement) {
             const details = target.closest("details");
             if (details) details.open = true;
+            if (target.closest("label")?.hidden) {
+              event.preventDefault();
+              setPriceSearch("");
+              window.requestAnimationFrame(() => target.reportValidity());
+            }
           }
         }}
       >
@@ -594,12 +618,25 @@ export default function CatalogPage() {
           <details>
             <summary>Excluir productos del catálogo ({excludedCodes.length} excluidos)</summary>
             <p>Los productos marcados no aparecen en la vista previa ni en los PDF. Se guardan con el catálogo.</p>
+            <label className={styles.productSearch}>
+              Buscar productos para excluir
+              <input
+                type="search"
+                placeholder="Nombre, código o serie"
+                value={exclusionSearch}
+                onChange={(event) => setExclusionSearch(event.target.value)}
+              />
+            </label>
+            {exclusionProducts.length === 0 && <p role="status">No se encontraron productos.</p>}
             <div className={styles.productPrices}>
-              {eligibleProducts.filter(({ product }) => Boolean(product.code)).map(({ product }) => {
+              {exclusionProducts.map(({ product }) => {
                 const code = product.code ?? "";
                 return (
                   <label key={product.id}>
-                    <span>{product.name}</span>
+                    <span className={styles.productIdentity}>
+                      {product.name}
+                      <small>{product.code}{product.series ? ` · ${product.series}` : ""}</small>
+                    </span>
                     <input
                       type="checkbox"
                       checked={excludedCodes.includes(code)}
@@ -620,10 +657,23 @@ export default function CatalogPage() {
           <details>
             <summary>Editar precios por producto (MXN)</summary>
             <p>El precio manual tiene prioridad. Deja el campo vacío para usar el ajuste general del catálogo.</p>
+            <label className={styles.productSearch}>
+              Buscar productos para editar precios
+              <input
+                type="search"
+                placeholder="Nombre, código o serie"
+                value={priceSearch}
+                onChange={(event) => setPriceSearch(event.target.value)}
+              />
+            </label>
+            {!hasPriceSearchResults && <p role="status">No se encontraron productos.</p>}
             <div className={styles.productPrices}>
-              {catalogProducts.filter(({ product }) => Boolean(product.code)).map(({ product }) => (
-                <label key={product.id}>
-                  <span>{product.name}</span>
+              {priceProducts.map(({ product }) => (
+                <label key={product.id} hidden={!matchesProductSearch(product, priceSearch)}>
+                  <span className={styles.productIdentity}>
+                    {product.name}
+                    <small>{product.code}{product.series ? ` · ${product.series}` : ""}</small>
+                  </span>
                   <input
                     type="number"
                     min="0"

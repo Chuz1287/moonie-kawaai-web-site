@@ -69,6 +69,10 @@ En Inventario, el menú **Catálogo** abre la vista interactiva o la preparació
 del PDF web. Antes de descargar el PDF web o de impresión, puedes aplicar un
 porcentaje general o fijar precios por producto. El precio manual tiene
 prioridad y los ajustes solo se aplican al catálogo, no al inventario ni al POS.
+Las secciones **Excluir productos** y **Editar precios por producto** tienen
+buscadores independientes por nombre, código o serie, sin distinguir mayúsculas
+ni acentos. Buscar solo filtra la lista de edición: conserva los cambios y no
+filtra los productos de la vista previa ni del PDF.
 En el POS, toca o haz clic en la foto para ampliarla; selecciona el resto de
 la tarjeta para agregar el producto al carrito.
 En POS e Inventario, las tarjetas se ordenan por serie y, dentro de cada serie,

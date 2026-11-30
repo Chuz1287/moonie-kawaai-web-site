@@ -119,6 +119,27 @@
   flex-wrap: wrap;
 }
 
+.productSearch {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.productIdentity {
+  display: grid;
+  gap: 0.15rem;
+
+  small {
+    font-size: 0.75rem;
+  }
+}
+
 .productPrices {
   display: grid;
   gap: 0.5rem;
@@ -129,6 +150,10 @@
   label {
     justify-content: space-between;
     overflow-wrap: anywhere;
+
+    &[hidden] {
+      display: none;
+    }
   }
 
   input {
