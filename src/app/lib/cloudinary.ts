@@ -128,7 +128,7 @@ function getProductCloudinaryType(category: string): string | null {
     return "Anime";
   }
 
-  return null;
+  return category.trim() || null;
 }
 
 function getProductCloudinarySeries(series: string): string {
