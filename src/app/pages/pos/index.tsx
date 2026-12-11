@@ -6,7 +6,7 @@ import { SkeletonCardGrid } from "@/components/Skeleton";
 import DashboardHeader from "@/components/DashboardHeader";
 import Portal from "@/components/Portal";
 import EventPerformancePanel from "@/components/EventPerformancePanel";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import styles from "./pos.module.scss";
 import { usePosDashboard } from "./pos.logic";
 
@@ -30,9 +30,20 @@ export default function PosDashboard() {
               type="text"
               value={model.search}
               onChange={(event) => model.setSearch(event.target.value)}
-              placeholder="Buscar producto, categoría o detalle..."
+              placeholder="Buscar por nombre, serie, categoría o código..."
               className={styles.searchInput}
             />
+            {model.search && (
+              <button
+                type="button"
+                className={styles.searchClearButton}
+                onClick={() => model.setSearch("")}
+                aria-label="Borrar búsqueda"
+                title="Borrar búsqueda"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            )}
             </div>
             <div className={styles.catalogHeader}>
               <h2 className={styles.catalogTitle}>Catálogo</h2>

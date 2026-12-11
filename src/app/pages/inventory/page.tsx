@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, ChevronDown, FileSpreadsheet, Plus } from "lucide-react";
+import { BookOpen, ChevronDown, FileSpreadsheet, Plus, X } from "lucide-react";
 import InventoryHeader from "@/components/InventoryHeader/InventoryHeader";
 import InventorySummary from "@/components/InventorySummary";
 import InventoryCard from "@/components/InventoryCard/InventoryCard";
@@ -182,13 +182,26 @@ export default function InventoryPage() {
           <ProductOptionsManager onOptionsChanged={refreshProductOptions} />
         </div>
 
-        <input
-          type="text"
-          placeholder="Buscar por nombre, serie, categoría..."
-          value={model.searchQuery}
-          onChange={(e) => model.setSearchQuery(e.target.value)}
-          className={styles.searchInput}
-        />
+        <div className={styles.searchWrap}>
+          <input
+            type="text"
+            placeholder="Buscar por nombre, serie, categoría..."
+            value={model.searchQuery}
+            onChange={(e) => model.setSearchQuery(e.target.value)}
+            className={styles.searchInput}
+          />
+          {model.searchQuery && (
+            <button
+              type="button"
+              className={styles.searchClearButton}
+              onClick={() => model.setSearchQuery("")}
+              aria-label="Borrar búsqueda"
+              title="Borrar búsqueda"
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Desktop Grid */}

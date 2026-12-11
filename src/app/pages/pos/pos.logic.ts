@@ -33,7 +33,15 @@ export function filterCatalogProducts(products: Product[], search: string): Prod
 
   const term = normalizeCatalogSearchText(search.trim());
   return availableProducts.filter((product) => {
-    return [product.name, product.series, product.code].some((field) =>
+    const searchableFields = [
+      product.name,
+      product.slug,
+      product.code,
+      product.series,
+      product.category,
+      ...(product.categories ?? []),
+    ];
+    return searchableFields.some((field) =>
       normalizeCatalogSearchText(field ?? "").includes(term)
     );
   });
