@@ -19,17 +19,35 @@ export type CartPanelProps = {
 
 // Hook para manejar cambios de precio temporal antes de confirmar
 export function useCartPriceDrafts(onChangePrice: (productId: string, price: number) => void) {
-  const [priceDrafts, setPriceDrafts] = useState<Record<string, number>>({});
+  const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
+
+  const clearDraft = (productId: string) => {
+    setPriceDrafts((prev) => {
+      const next = { ...prev };
+      delete next[productId];
+      return next;
+    });
+  };
 
   return {
     priceDrafts,
-    updateDraft: (productId: string, price: number) => {
-      setPriceDrafts((prev) => ({ ...prev, [productId]: price }));
+    // Al enfocar el input se vacía el precio automáticamente
+    startDraft: (productId: string) => {
+      setPriceDrafts((prev) => ({ ...prev, [productId]: "" }));
     },
+    updateDraft: (productId: string, value: string) => {
+      setPriceDrafts((prev) => ({ ...prev, [productId]: value }));
+    },
+    // Si queda vacío o inválido se conserva el precio original
     commitDraft: (productId: string) => {
-      if (priceDrafts[productId] !== undefined) {
-        onChangePrice(productId, priceDrafts[productId]);
+      const draft = priceDrafts[productId];
+      if (draft !== undefined && draft.trim() !== "") {
+        const price = parseFloat(draft);
+        if (Number.isFinite(price)) {
+          onChangePrice(productId, price);
+        }
       }
+      clearDraft(productId);
     },
     clearDraft: (productId: string) => {
       setPriceDrafts((prev) => {

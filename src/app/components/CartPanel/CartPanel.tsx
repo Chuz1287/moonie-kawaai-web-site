@@ -21,7 +21,7 @@ export default function CartPanel({
   total,
 }: CartPanelProps) {
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const { priceDrafts, updateDraft, commitDraft, clearDraft } =
+  const { priceDrafts, startDraft, updateDraft, commitDraft, clearDraft } =
     useCartPriceDrafts(onChangePrice);
   const [isClearConfirmOpen, setIsClearConfirmOpen] = useState(false);
   const changeQuantity = (productId: string, quantity: number) => {
@@ -158,7 +158,8 @@ export default function CartPanel({
                             ? priceDrafts[item.productId]
                             : formatCartPriceInput(item.unitPrice ?? product.price)
                         }
-                        onChange={(event) => updateDraft(item.productId, parseFloat(event.target.value) || 0)}
+                        onFocus={() => startDraft(item.productId)}
+                        onChange={(event) => updateDraft(item.productId, event.target.value)}
                         onBlur={() => commitDraft(item.productId)}
                         className={styles.priceInput}
                       />
