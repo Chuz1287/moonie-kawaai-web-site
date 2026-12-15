@@ -36,7 +36,6 @@ $transition-theme: all $transition-fast;
     border-color: var(--accent-success);
     background: rgba(34, 197, 94, 0.1);
     color: var(--accent-success);
-    height: stretch;
   }
 
   &.negative {
@@ -164,5 +163,54 @@ $transition-theme: all $transition-fast;
 @media (min-width: $desktop) {
   .metricsContainer {
     gap: $gap-desktop;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TABLET+ : el desglose es un panel flotante anclado a la fila del evento,
+// así no empuja ni se encima con el buscador.
+// ═══════════════════════════════════════════════════════════════
+
+@media (min-width: $tablet) {
+  .balanceButton {
+    height: auto;
+  }
+
+  .breakdown {
+    position: absolute;
+    top: calc(100% + #{$spacing-sm});
+    right: 0;
+    z-index: 30;
+    flex: none;
+    width: min(32rem, calc(100vw - 2rem));
+    margin-top: 0;
+    padding: $spacing-md;
+    background: var(--surface);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  }
+
+  .metricsContainer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: $spacing-lg;
+    row-gap: $spacing-sm;
+  }
+
+  .metricBox {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: $spacing-sm;
+    width: auto;
+    padding: $spacing-xs 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .metricLabel {
+    line-height: 1.3;
+  }
+
+  .metricValue {
+    white-space: nowrap;
+    text-align: right;
   }
 }
