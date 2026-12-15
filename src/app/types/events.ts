@@ -1,8 +1,17 @@
+export type EventRankingPiece = {
+  id: string;
+  name: string;
+  series: string;
+  unitsSold: number;
+  salesTotal: number;
+};
+
 export type EventSalesRanking = {
   name: string;
   unitsSold: number;
   salesTotal: number;
   grossProfit: number | null;
+  pieces: EventRankingPiece[];
 };
 
 export type EventFigurePriceRanking = {
