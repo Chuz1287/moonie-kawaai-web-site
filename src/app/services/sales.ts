@@ -17,6 +17,8 @@ export type SaleRecord = {
   }>;
   total: number;
   payment_method?: string | null;
+  card_fee?: number | null;
+  installments?: number | null;
   status?: string | null;
   created_at?: string | null;
   synced_at?: string | null;
@@ -104,6 +106,8 @@ function normalizeSaleRow(row: Record<string, unknown>): SaleRecord {
     items: normalizedItems as SaleRecord["items"],
     total,
     payment_method: typeof row.payment_method === "string" ? String(row.payment_method) : "cash",
+    card_fee: Number(row.card_fee ?? 0) || 0,
+    installments: Number(row.installments ?? 1) || 1,
     status: typeof row.status === "string" ? String(row.status) : "completed",
     created_at: timestamp.toISOString(),
     synced_at: row.synced_at ? String(row.synced_at) : null,
@@ -121,12 +125,13 @@ function normalizeSaleRow(row: Record<string, unknown>): SaleRecord {
 
 export function getSaleProfit(sale: SaleRecord): number {
   if (sale.items?.length) {
-    return sale.items.reduce((sum, item) => {
+    const itemsProfit = sale.items.reduce((sum, item) => {
       const quantity = Number(item.quantity ?? item.cantidad ?? 0);
       const unitPrice = Number(item.unitPrice ?? item.precio_venta_unitario ?? 0);
       const unitCost = Number(item.costo_unitario ?? unitPrice * 0.7);
       return sum + (unitPrice - unitCost) * quantity;
     }, 0);
+    return itemsProfit - Number(sale.card_fee ?? 0);
   }
 
   const qty = Number(sale.cantidad ?? 0);

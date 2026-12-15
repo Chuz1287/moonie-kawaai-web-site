@@ -1,0 +1,12 @@
+.version {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75em;
+  color: var(--text-tertiary);
+  opacity: 0.6;
+  text-align: center;
+  white-space: nowrap;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}/*# sourceMappingURL=AppVersion.module.css.map */

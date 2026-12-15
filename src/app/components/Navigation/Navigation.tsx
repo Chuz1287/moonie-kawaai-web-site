@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { CalendarDays, ShoppingCart, TrendingUp, Package, Images, Moon, Sun } from "lucide-react";
+import { CalendarDays, Calculator, ShoppingCart, TrendingUp, Package, Images, Moon, Sun } from "lucide-react";
 import styles from "./Navigation.module.scss";
 
 const themeChangeEvent = "moonie-theme-change";
@@ -71,6 +71,15 @@ export default function Navigation() {
       >
         <TrendingUp size={24} />
         <span className={styles.label}>Ventas</span>
+      </Link>
+
+      <Link
+        href="/calculator"
+        className={`${styles.navItem} ${pathname.includes("/calculator") ? styles.active : ""}`}
+        aria-current={pathname.includes("/calculator") ? "page" : undefined}
+      >
+        <Calculator size={24} />
+        <span className={styles.label}>Calculadora</span>
       </Link>
 
       <Link

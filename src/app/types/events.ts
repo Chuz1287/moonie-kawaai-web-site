@@ -22,6 +22,7 @@ export type EventDailySales = {
 export type EventPerformance = {
   salesTotal: number;
   expensesTotal: number;
+  cardFeesTotal: number;
   merchandiseCost: number;
   totalInvestment: number;
   grossProfit: number;

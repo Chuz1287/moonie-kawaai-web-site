@@ -51,7 +51,7 @@
 .eventSelect:focus-visible {
   outline: 2px solid var(--accent-primary);
   outline-offset: 4px;
-  border-radius: 0.25rem;
+  border-radius: var(--component-border-radius);
 }
 .eventSelect option {
   background: var(--surface);

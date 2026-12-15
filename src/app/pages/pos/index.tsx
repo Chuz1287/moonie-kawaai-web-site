@@ -78,6 +78,9 @@ export default function PosDashboard() {
               subtotal={model.totals.subtotal}
               tax={model.totals.tax}
               total={model.totals.total}
+              payment={model.payment}
+              onChangePayment={model.setPayment}
+              paymentFee={model.paymentFee}
             />
           </aside>
 
@@ -118,6 +121,9 @@ export default function PosDashboard() {
                   subtotal={model.totals.subtotal}
                   tax={model.totals.tax}
                   total={model.totals.total}
+                  payment={model.payment}
+                  onChangePayment={model.setPayment}
+                  paymentFee={model.paymentFee}
                 />
               </div>
             </div>

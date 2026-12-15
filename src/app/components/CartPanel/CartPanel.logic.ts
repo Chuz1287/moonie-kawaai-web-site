@@ -1,4 +1,5 @@
 import type { CartItem, Product } from "@/types/store";
+import type { CardFeeBreakdown, PaymentSelection } from "@/services/card-fees";
 import { useState } from "react";
 
 export type CartPanelProps = {
@@ -15,6 +16,9 @@ export type CartPanelProps = {
   subtotal: number;
   tax: number;
   total: number;
+  payment?: PaymentSelection;
+  onChangePayment?: (payment: PaymentSelection) => void;
+  paymentFee?: CardFeeBreakdown;
 };
 
 // Hook para manejar cambios de precio temporal antes de confirmar

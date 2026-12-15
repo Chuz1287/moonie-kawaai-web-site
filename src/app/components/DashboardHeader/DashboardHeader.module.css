@@ -16,8 +16,8 @@
   transition: all 200ms ease;
 }
 .topSection .titleBlock .title {
-  margin-top: 0.5rem;
-  font-size: 1.5rem;
+  margin-top: 0.25rem;
+  font-size: 0.875em;
   font-weight: 900;
   color: var(--text-primary);
   transition: all 200ms ease;
@@ -29,7 +29,7 @@
   gap: 0.75rem;
 }
 .topSection .actionBar .syncBadge {
-  border-radius: 9999px;
+  border-radius: var(--component-border-radius);
   border: 1px solid var(--accent-success);
   background: rgba(34, 197, 94, 0.1);
   padding: 0.25rem 0.75rem;
@@ -39,7 +39,7 @@
   transition: all 200ms ease;
 }
 .topSection .actionBar .exportButton {
-  border-radius: 9999px;
+  border-radius: var(--component-border-radius);
   border: 1px solid var(--accent-success);
   background: rgba(34, 197, 94, 0.1);
   padding: 0.5rem 1rem;
@@ -57,7 +57,7 @@
   opacity: 0.6;
 }
 .topSection .actionBar .salesLink {
-  border-radius: 9999px;
+  border-radius: var(--component-border-radius);
   border: 1px solid var(--accent-primary);
   background: rgba(168, 85, 247, 0.1);
   padding: 0.5rem 1rem;
@@ -72,13 +72,12 @@
 }
 
 .contentGrid {
-  margin-top: 1.25rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
 }
 .contentGrid .statusBox {
-  border-radius: 1.5rem;
+  border-radius: var(--component-border-radius);
   border: 1px solid var(--border-color);
   padding: 0.75rem;
   font-size: 0.875rem;
@@ -88,12 +87,10 @@
 }
 
 .eventSection {
+  align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  border-radius: 1.5rem;
-  border: 1px solid var(--border-color);
-  background: var(--surface);
-  padding: 0.75rem;
   transition: all 200ms ease;
 }
 .eventSection .eventLabel {
@@ -104,30 +101,22 @@
   color: var(--text-secondary);
   transition: all 200ms ease;
 }
-.eventSection .createEventButton {
-  width: 3em;
-  border-radius: 0.75em;
-  border: 1px solid var(--accent-primary);
-  background: rgba(168, 85, 247, 0.1);
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--accent-primary);
-  cursor: pointer;
-  transition: all 200ms ease;
-}
-.eventSection .createEventButton:hover {
-  background: rgba(168, 85, 247, 0.2);
+.eventSection .eventSelectSkeleton {
+  flex: 1 1 0;
+  min-width: 0;
 }
 .eventSection .eventSelect {
-  border-radius: 0.75em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: var(--component-border-radius);
   border: 1px solid var(--border-color);
   background: var(--surface);
   padding: 0.5rem;
   font-size: 0.875rem;
   color: var(--text-primary);
   transition: all 200ms ease;
-  width: 80%;
 }
 .eventSection .eventSelect:focus {
   border-color: var(--accent-primary);
@@ -137,11 +126,16 @@
   background: var(--background);
   color: var(--text-primary);
 }
+@media (max-width: 767px) {
+  .eventSection .eventSelect {
+    flex: 1 1 0;
+  }
+}
 .eventSection .activeBadge {
   display: none;
   align-items: center;
   gap: 0.5rem;
-  border-radius: 9999px;
+  border-radius: var(--component-border-radius);
   border: 1px solid var(--accent-success);
   background: rgba(34, 197, 94, 0.1);
   padding: 0.5rem 0.75rem;
@@ -154,32 +148,13 @@
   content: "";
   width: 0.5rem;
   height: 0.5rem;
-  border-radius: 9999px;
+  border-radius: var(--component-border-radius);
   background: var(--accent-success);
 }
 @media (min-width: 1024px) {
   .eventSection .activeBadge {
     display: inline-flex;
   }
-}
-.eventSection .manageEventsLink {
-  width: 3em;
-  border-radius: 0.75em;
-  border: 1px solid var(--accent-primary);
-  background: transparent;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--accent-primary);
-  cursor: pointer;
-  transition: all 200ms ease;
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.eventSection .manageEventsLink:hover {
-  background: rgba(168, 85, 247, 0.1);
 }
 
 @media (min-width: 768px) {
@@ -189,11 +164,15 @@
     justify-content: space-between;
     gap: 1rem;
   }
+  .topSection .titleBlock {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
   .topSection .titleBlock .badge {
     font-size: 0.75rem;
   }
   .topSection .titleBlock .title {
-    font-size: 1.875rem;
+    font-size: 1.125em;
   }
   .topSection .actionBar {
     gap: 1rem;
@@ -206,7 +185,14 @@
     padding: 1rem;
   }
   .eventSection {
-    padding: 1rem;
+    position: relative;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  .eventSection .eventSelect {
+    max-width: 18rem;
   }
   .eventSection .eventLabel {
     font-size: 0.75rem;
@@ -220,7 +206,7 @@
     font-size: 0.875rem;
   }
   .topSection .titleBlock .title {
-    font-size: 2.25rem;
+    font-size: 1.125em;
   }
   .topSection .actionBar {
     gap: 1.25rem;
@@ -229,9 +215,6 @@
     gap: 1.25rem;
   }
   .contentGrid .statusBox {
-    padding: 1.5rem;
-  }
-  .eventSection {
     padding: 1.5rem;
   }
   .eventSection .eventLabel {

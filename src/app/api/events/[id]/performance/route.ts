@@ -70,13 +70,26 @@ async function fetchAllSales(
 ): Promise<SaleRecord[]> {
   const sales: SaleRecord[] = [];
 
+  const salesColumns = "id, total, ganancia, cantidad, costo_unitario, fecha, created_at, personaje, serie, items";
+
   for (let offset = 0; ; offset += pageSize) {
-    const { data, error } = await client
+    // card_fee solo existe después de aplicar la migración de comisiones
+    let query: { data: unknown[] | null; error: { message: string } | null } = await client
       .from("sales")
-      .select("id, total, ganancia, cantidad, costo_unitario, fecha, created_at, personaje, serie, items")
+      .select(`${salesColumns}, card_fee`)
       .eq("event_id", eventId)
       .order("created_at", { ascending: true })
       .range(offset, offset + pageSize - 1);
+
+    if (query.error && /card_fee/i.test(query.error.message)) {
+      query = await client
+        .from("sales")
+        .select(salesColumns)
+        .eq("event_id", eventId)
+        .order("created_at", { ascending: true })
+        .range(offset, offset + pageSize - 1);
+    }
+    const { data, error } = query;
 
     if (error) {
       throw new Error(`No se pudieron cargar las ventas del evento: ${error.message}`);
@@ -224,6 +237,7 @@ function emptyPerformance(): EventPerformance {
   return {
     salesTotal: 0,
     expensesTotal: 0,
+    cardFeesTotal: 0,
     merchandiseCost: 0,
     totalInvestment: 0,
     grossProfit: 0,
@@ -397,9 +411,10 @@ function buildPerformance(
     (sum, expense) => sum + (finiteNumber(expense.amount) ?? 0),
     0
   );
+  const cardFeesTotal = sales.reduce((sum, sale) => sum + (finiteNumber(sale.card_fee) ?? 0), 0);
   const totalInvestment = merchandiseCost + expensesTotal;
   const grossProfit = salesTotal - merchandiseCost;
-  const netProfit = grossProfit - expensesTotal;
+  const netProfit = grossProfit - expensesTotal - cardFeesTotal;
   const salesCount = sales.length;
   const dailySales = [...dailySalesMap.values()].sort((first, second) =>
     first.date.localeCompare(second.date, "es-MX")
@@ -408,6 +423,7 @@ function buildPerformance(
   return {
     salesTotal,
     expensesTotal,
+    cardFeesTotal,
     merchandiseCost,
     totalInvestment,
     grossProfit,

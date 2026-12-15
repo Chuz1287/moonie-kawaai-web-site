@@ -1,1 +1,1 @@
-{"version":3,"sources":[],"names":[],"mappings":"","file":"ProductCard.module.css"}
+{"version":3,"sources":["ProductCard.module.scss","ProductCard.module.css"],"names":[],"mappings":"AAIA;EACE,qBAAA;EACA,gBAAA;EACA,uBAAA;EACA,6CAAA;EACA,0BAAA;EACA,4BAAA;EACA,iBAAA;EACA,gBAAA;ACHF;;ADMA;EACE,gBAAA;EACA,4BAAA;EACA,iBAAA;ACHF","file":"ProductCard.module.css"}

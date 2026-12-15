@@ -19,6 +19,9 @@ export default function CartPanel({
   onClose,
   onOpen,
   total,
+  payment,
+  onChangePayment,
+  paymentFee,
 }: CartPanelProps) {
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const { priceDrafts, startDraft, updateDraft, commitDraft, clearDraft } =
@@ -213,6 +216,46 @@ export default function CartPanel({
       </div>
 
       <div className={styles.panelFooter}>
+        {payment && onChangePayment && (
+          <div className={styles.paymentSection}>
+            <div className={styles.paymentMethods} role="group" aria-label="Forma de pago">
+              <button
+                type="button"
+                className={`${styles.paymentOption} ${payment.method === "cash" ? styles.paymentActive : ""}`}
+                aria-pressed={payment.method === "cash"}
+                onClick={() => onChangePayment({ method: "cash", installments: 1 })}
+              >
+                Efectivo / Transferencia
+              </button>
+              <button
+                type="button"
+                className={`${styles.paymentOption} ${payment.method === "card" ? styles.paymentActive : ""}`}
+                aria-pressed={payment.method === "card"}
+                onClick={() => onChangePayment({ method: "card", installments: 1 })}
+              >
+                Tarjeta (Clip)
+              </button>
+            </div>
+
+            {payment.method === "card" && (
+              <>
+                {paymentFee && (
+                  <dl className={styles.feeSummary}>
+                    <div>
+                      <dt>Comisión Clip ({paymentFee.effectivePercent.toFixed(2)}% con IVA)</dt>
+                      <dd>-{formatCartCurrency(paymentFee.total)}</dd>
+                    </div>
+                    <div>
+                      <dt>Recibes</dt>
+                      <dd>{formatCartCurrency(paymentFee.net)}</dd>
+                    </div>
+                  </dl>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
         <div className={styles.totalRow}>
           <span>Total a Cobrar:</span>
           <span style={{ color: "var(--accent-success)" }}>{formatCartCurrency(total)}</span>

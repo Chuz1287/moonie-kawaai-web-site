@@ -400,6 +400,7 @@ export default function EventPerformanceDashboard({
             <div><span>Ticket promedio</span><strong>{formatCurrency(performance.averageTicket)}</strong></div>
             <div><span>Costo de mercancía</span><strong>{formatCurrency(performance.merchandiseCost)}</strong></div>
             <div><span>Gastos del evento</span><strong>{formatCurrency(performance.expensesTotal)}</strong></div>
+            <div><span>Comisiones de tarjeta</span><strong>{formatCurrency(performance.cardFeesTotal)}</strong></div>
           </div>
 
           {performance.incompleteSaleCount > 0 && (
