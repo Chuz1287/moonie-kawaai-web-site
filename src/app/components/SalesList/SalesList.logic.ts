@@ -17,7 +17,7 @@ export type SalesListProps = {
     visibleCount: number;
     busySaleIds: string[];
     startEditing: (sale: SaleRecord) => void;
-    handleDelete: (sale: SaleRecord) => Promise<void>;
+    handleDelete: (sale: SaleRecord) => void;
     setVisibleCount: (count: number) => void;
     getEventName: (eventId?: string | null) => string;
   };

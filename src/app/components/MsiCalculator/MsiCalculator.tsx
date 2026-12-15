@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { MSI_PLANS } from "@/services/card-fees";
 import { formatCurrency, useMsiCalculator } from "./MsiCalculator.logic";
 import styles from "./MsiCalculator.module.scss";
@@ -22,14 +23,12 @@ export default function MsiCalculator() {
         <label className={styles.amountField}>
           <span>Precio de la venta</span>
           <input
-            type="number"
+            type="text"
             inputMode="decimal"
-            min="0"
-            step="0.01"
-            value={model.amountInput}
+            value={model.amountDisplay}
             onFocus={(event) => event.target.select()}
-            onChange={(event) => model.setAmountInput(event.target.value)}
-            placeholder="Ej. 10000"
+            onChange={(event) => model.handleAmountChange(event.target.value)}
+            placeholder="$10,000.00"
           />
         </label>
 
@@ -71,6 +70,41 @@ export default function MsiCalculator() {
               ))}
             </tbody>
           </table>
+        </div>
+        <div className={styles.accordionList}>
+          {model.rows.map((row) => (
+            <details
+              key={row.installments}
+              className={`${styles.accordionItem} ${row.available ? "" : styles.unavailable}`}
+            >
+              <summary className={styles.accordionSummary}>
+                <span className={styles.accordionTerm}>{row.label}</span>
+                <span className={styles.accordionValue}>
+                  <small>Cobrar</small>
+                  <strong className={styles.customerTotal}>{formatCurrency(row.customerTotal)}</strong>
+                </span>
+                <span className={styles.accordionValue}>
+                  <small>Recibes</small>
+                  <strong className={styles.net}>{formatCurrency(row.net)}</strong>
+                </span>
+                <ChevronDown size={16} className={styles.accordionChevron} aria-hidden="true" />
+              </summary>
+              <dl className={styles.accordionDetails}>
+                <div>
+                  <dt>Excedente</dt>
+                  <dd>{formatCurrency(row.customerExtra)}</dd>
+                </div>
+                <div>
+                  <dt>Cliente paga / mes</dt>
+                  <dd>{formatCurrency(row.monthlyPayment)}</dd>
+                </div>
+                <div>
+                  <dt>Comisión que absorbemos</dt>
+                  <dd>{formatCurrency(row.absorbedFee)}</dd>
+                </div>
+              </dl>
+            </details>
+          ))}
         </div>
         <p className={styles.footnote}>
           «Cobrar al cliente» es el monto a capturar en la terminal: precio + sobretasa MSI con IVA. «Recibes» es

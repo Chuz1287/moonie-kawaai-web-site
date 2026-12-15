@@ -83,8 +83,94 @@
 }
 
 .tableWrapper {
+  display: none;
   margin-top: 1rem;
   overflow-x: auto;
+
+  @media (min-width: 48rem) {
+    display: block;
+  }
+}
+
+.accordionList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+
+  @media (min-width: 48rem) {
+    display: none;
+  }
+}
+
+.accordionItem {
+  border: 1px solid var(--border-color);
+  border-radius: var(--component-border-radius);
+  background: var(--surface-secondary);
+
+  &[open] .accordionChevron {
+    transform: rotate(180deg);
+  }
+}
+
+.accordionSummary {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.accordionTerm {
+  font-weight: $font-weight-bold;
+  font-size: 0.85rem;
+}
+
+.accordionValue {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  font-size: 0.85rem;
+
+  small {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-tertiary);
+  }
+}
+
+.accordionChevron {
+  color: var(--text-tertiary);
+  transition: transform 0.2s ease;
+}
+
+.accordionDetails {
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border-top: 1px solid var(--border-color);
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.35rem 0;
+    font-size: 0.8rem;
+  }
+
+  dt {
+    color: var(--text-secondary);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: $font-weight-bold;
+  }
 }
 
 .table {

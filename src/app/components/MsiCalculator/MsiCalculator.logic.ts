@@ -29,6 +29,22 @@ export function useMsiCalculator() {
   }, []);
 
   const amount = Number.parseFloat(amountInput) || 0;
+
+  const amountDisplay = useMemo(() => {
+    if (!amountInput) return "";
+    const [integerPart, decimalPart] = amountInput.split(".");
+    const grouped = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 0 }).format(Number(integerPart || 0));
+    return `$${grouped}${decimalPart !== undefined ? `.${decimalPart}` : ""}`;
+  }, [amountInput]);
+
+  const handleAmountChange = (value: string) => {
+    const cleaned = value.replace(/[^\d.]/g, "");
+    const [integerPart, ...decimals] = cleaned.split(".");
+    const normalized = decimals.length
+      ? `${integerPart}.${decimals.join("").slice(0, 2)}`
+      : integerPart;
+    setAmountInput(normalized.replace(/^0+(?=\d)/, ""));
+  };
   const msiAvailable = canOfferMsi(amount);
 
   const rows = useMemo<MsiPlanRow[]>(
@@ -58,7 +74,8 @@ export function useMsiCalculator() {
 
   return {
     amountInput,
-    setAmountInput,
+    amountDisplay,
+    handleAmountChange,
     amount,
     config,
     rows,

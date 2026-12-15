@@ -66,6 +66,7 @@ export function useSalesHistory() {
   const [draftLines, setDraftLines] = useState<DraftLine[]>([]);
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState("");
+  const [saleToDelete, setSaleToDelete] = useState<SaleRecord | null>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   async function reloadSales() {
@@ -234,13 +235,24 @@ export function useSalesHistory() {
     }
   }
 
-  async function handleDelete(sale: SaleRecord) {
-    if (
-      busySaleIds.includes(sale.id) ||
-      !window.confirm("¿Seguro que deseas borrar este ticket? El stock de todas sus piezas se restaurará.")
-    ) {
-      return;
-    }
+  function handleDelete(sale: SaleRecord) {
+    if (busySaleIds.includes(sale.id)) return;
+    setSaleToDelete(sale);
+  }
+
+  const deleteMessage = useMemo(() => {
+    if (!saleToDelete) return "";
+    const names = getSaleLines(saleToDelete).map((line) => {
+      const quantity = Number(line.quantity ?? line.cantidad ?? 1);
+      return quantity > 1 ? `${getSaleLineName(line)} (×${quantity})` : getSaleLineName(line);
+    });
+    return `Se eliminará: ${names.join(", ")}. El stock de estas piezas se restaurará.`;
+  }, [saleToDelete]);
+
+  async function confirmDelete() {
+    const sale = saleToDelete;
+    setSaleToDelete(null);
+    if (!sale || busySaleIds.includes(sale.id)) return;
 
     setMutationError("");
     setBusySaleIds((current) => [...current, sale.id]);
@@ -314,6 +326,10 @@ export function useSalesHistory() {
     startEditing,
     handleSaveEdit,
     handleDelete,
+    saleToDelete,
+    deleteMessage,
+    confirmDelete,
+    cancelDelete: () => setSaleToDelete(null),
     handleRefresh,
   };
 }
