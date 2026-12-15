@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { RefreshCw, X } from "lucide-react";
+import { ChevronRight, RefreshCw, X } from "lucide-react";
 import type {
   EventDailySales,
   EventFigurePriceRanking,
@@ -84,7 +84,13 @@ function RankingChart({
                     style={{ width: `${maxUnits > 0 ? (item.unitsSold / maxUnits) * 100 : 0}%` }}
                   />
                 </span>
-                <span className={styles.chartRevenue}>{formatCurrency(item.salesTotal)} en ventas</span>
+                <span className={styles.chartRevenue}>
+                  {formatCurrency(item.salesTotal)} en ventas
+                  <span className={styles.chartHint}>
+                    Ver piezas
+                    <ChevronRight size={14} aria-hidden="true" />
+                  </span>
+                </span>
               </button>
             </li>
           ))}

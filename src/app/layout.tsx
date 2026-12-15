@@ -5,6 +5,7 @@ import { ToastProvider } from "@/components/Toast";
 import VersionLogger from "@/components/VersionLogger";
 import Navigation from "@/components/Navigation";
 import SideMenu from "@/components/SideMenu";
+import ScrollToTop from "@/components/ScrollToTop";
 import AppVersion from "@/components/AppVersion";
 import "./globals.css";
 import "./animations.scss";
@@ -36,9 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ToastProvider>
           <div className="flex flex-1 min-h-0">
             <SideMenu />
-            <div className="flex-1 min-w-0 overflow-auto pb-20 md:pb-0">
-              {children}
-            </div>
+            <ScrollToTop>{children}</ScrollToTop>
           </div>
         </ToastProvider>
         <Navigation />

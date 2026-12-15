@@ -57,11 +57,19 @@ function stringValue(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+const saleDateFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Mexico_City",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 function getSaleDate(sale: SaleRecord): string {
   const createdAt = stringValue(sale.created_at);
   const date = createdAt || stringValue(sale.fecha);
   const parsed = new Date(date);
-  return Number.isNaN(parsed.getTime()) ? "Sin fecha" : parsed.toISOString().slice(0, 10);
+  // Se agrupa por día local (no UTC) para que las ventas de la noche no caigan al día siguiente
+  return Number.isNaN(parsed.getTime()) ? "Sin fecha" : saleDateFormatter.format(parsed);
 }
 
 async function fetchAllSales(
