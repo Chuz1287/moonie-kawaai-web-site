@@ -31,7 +31,7 @@ export const DEFAULT_PAYMENT: PaymentSelection = { method: "cash", installments:
 // Tarifa estándar de Clip (3.6% + IVA) y sobretasas MSI publicadas por Clip.
 export const DEFAULT_CARD_FEE_CONFIG: CardFeeConfig = {
   baseRatePercent: 3.6,
-  fixedFee: 0,
+  fixedFee: 1,
   vatPercent: 16,
   msiSurcharges: {
     3: 4.57,
@@ -162,7 +162,7 @@ export function calculateMsiQuote(
   };
 }
 
-export const FEE_CONFIG_STORAGE_KEY = "moonie_kawaai_card_fee_config";
+export const FEE_CONFIG_STORAGE_KEY = "moonie_kawaai_card_fee_config_v2";
 
 export function loadCardFeeConfig(): CardFeeConfig {
   try {

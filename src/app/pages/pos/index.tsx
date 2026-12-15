@@ -96,6 +96,9 @@ export default function PosDashboard() {
               onCheckout={model.handleCheckout}
               isCheckingOut={model.isCheckingOut}
               onOpen={() => model.setIsCartOpen(true)}
+              payment={model.payment}
+              onChangePayment={model.setPayment}
+              paymentFee={model.paymentFee}
               subtotal={model.totals.subtotal}
               tax={model.totals.tax}
               total={model.totals.total}

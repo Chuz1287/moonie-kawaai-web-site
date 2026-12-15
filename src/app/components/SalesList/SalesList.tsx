@@ -46,12 +46,21 @@ function getLineNote(line: ReturnType<typeof getSaleLines>[number]) {
 function getLineView(line: ReturnType<typeof getSaleLines>[number]) {
   const quantity = Number(line.quantity ?? line.cantidad ?? 0);
   const unitPrice = Number(line.unitPrice ?? line.precio_venta_unitario ?? 0);
+  const unitCost = Number(line.costo_unitario ?? 0);
   return {
     name: getSaleLineName(line),
     quantity,
     unitPrice,
+    unitCost,
     total: quantity * unitPrice,
   };
+}
+
+function getSaleCost(sale: SaleRecord) {
+  return getSaleLines(sale).reduce((sum, line) => {
+    const view = getLineView(line);
+    return sum + view.unitCost * view.quantity;
+  }, 0);
 }
 
 function getSaleMargin(sale: SaleRecord) {
@@ -76,6 +85,7 @@ export default function SalesList({ model }: SalesListProps) {
                 <div className={styles.saleDetails}>
                   <span>Cantidad: {line.quantity}</span>
                   <span>Precio: {formatMoney(Number(line.unitPrice ?? 0))}</span>
+                  <span>Costo: {formatMoney(Number(line.costo_unitario ?? 0))}</span>
                   <span>Evento: {model.getEventName(sale.event_id)}</span>
                   <span>{sale.fecha}</span>
                 </div>
@@ -128,6 +138,7 @@ export default function SalesList({ model }: SalesListProps) {
           <tr>
             <th>Pieza</th>
             <th className={styles.numeric}>Cant.</th>
+            <th className={styles.numeric}>Costo</th>
             <th className={styles.numeric}>Precio</th>
             <th className={styles.numeric}>Importe</th>
           </tr>
@@ -142,6 +153,7 @@ export default function SalesList({ model }: SalesListProps) {
                   {getLineNote(line) && <span className={styles.lineNote}>{getLineNote(line)}</span>}
                 </td>
                 <td className={styles.numeric}>{view.quantity}</td>
+                <td className={styles.numeric}>{formatMoney(view.unitCost)}</td>
                 <td className={styles.numeric}>{formatMoney(view.unitPrice)}</td>
                 <td className={styles.numeric}>{formatMoney(view.total)}</td>
               </tr>
@@ -198,6 +210,10 @@ export default function SalesList({ model }: SalesListProps) {
 
         <div className={styles.totals}>
           <div className={styles.totalRow}>
+            <span>Costo total</span>
+            <span>{formatMoney(getSaleCost(current))}</span>
+          </div>
+          <div className={styles.totalRow}>
             <span>Ganancia ({getSaleMargin(current)}%)</span>
             <span>{formatMoney(getSaleProfit(current))}</span>
           </div>
@@ -245,6 +261,7 @@ export default function SalesList({ model }: SalesListProps) {
                 <div className={styles.bodyMeta}>
                   <span>Evento: {model.getEventName(sale.event_id)}</span>
                   <span>Fecha: {sale.fecha}</span>
+                  <span>Costo total: {formatMoney(getSaleCost(sale))}</span>
                   <span>Ganancia: {formatMoney(getSaleProfit(sale))}</span>
                 </div>
                 <ul className={styles.itemList}>
@@ -255,6 +272,7 @@ export default function SalesList({ model }: SalesListProps) {
                         <span>
                           {view.quantity}x {view.name}
                           {getLineNote(line) && <span className={styles.lineNote}>{getLineNote(line)}</span>}
+                          <span className={styles.lineNote}>Costo c/u: {formatMoney(view.unitCost)}</span>
                         </span>
                         <span>{formatMoney(view.total)}</span>
                       </li>

@@ -21,7 +21,6 @@ export type CartPanelProps = {
   paymentFee?: CardFeeBreakdown;
 };
 
-// Hook para manejar cambios de precio temporal antes de confirmar
 export function useCartPriceDrafts(onChangePrice: (productId: string, price: number) => void) {
   const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
 
@@ -41,25 +40,15 @@ export function useCartPriceDrafts(onChangePrice: (productId: string, price: num
     },
     updateDraft: (productId: string, value: string) => {
       setPriceDrafts((prev) => ({ ...prev, [productId]: value }));
-    },
-    // Si queda vacío o inválido se conserva el precio original
-    commitDraft: (productId: string) => {
-      const draft = priceDrafts[productId];
-      if (draft !== undefined && draft.trim() !== "") {
-        const price = parseFloat(draft);
+      const draft = value.trim();
+      if (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(draft)) {
+        const price = Number(draft);
         if (Number.isFinite(price)) {
           onChangePrice(productId, price);
         }
       }
-      clearDraft(productId);
     },
-    clearDraft: (productId: string) => {
-      setPriceDrafts((prev) => {
-        const next = { ...prev };
-        delete next[productId];
-        return next;
-      });
-    },
+    clearDraft,
   };
 }
 
