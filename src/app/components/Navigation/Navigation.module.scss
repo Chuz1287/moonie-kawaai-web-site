@@ -92,6 +92,54 @@
   }
 }
 
+.moreWrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+.moreMenu {
+  position: absolute;
+  right: 0.5rem;
+  bottom: calc(100% + 0.5rem);
+  z-index: 50;
+  display: flex;
+  min-width: 12rem;
+  flex-direction: column;
+  padding: 0.35rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--component-border-radius);
+  background: var(--surface);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.moreItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border: 0;
+  border-radius: var(--component-border-radius);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: $font-weight-bold;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(168, 85, 247, 0.12);
+    color: var(--accent-primary);
+  }
+}
+
+.moreItemActive {
+  color: var(--accent-primary);
+}
+
 // ─── TABLET+ (Ocultar bottom nav) ────────────────────────────────
 @media (min-width: $tablet) {
   .bottomNav {

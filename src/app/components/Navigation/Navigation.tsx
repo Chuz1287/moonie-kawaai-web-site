@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { CalendarDays, Calculator, ShoppingCart, TrendingUp, Package, Images, Moon, Sun } from "lucide-react";
+import { CalendarDays, Calculator, ShoppingCart, TrendingUp, Package, Images, Menu, Moon, Sun } from "lucide-react";
 import styles from "./Navigation.module.scss";
 
 const themeChangeEvent = "moonie-theme-change";
@@ -29,6 +29,8 @@ export default function Navigation() {
   const pathname = usePathname();
   const theme = useSyncExternalStore(subscribeToTheme, readTheme, () => "dark");
   const mounted = useSyncExternalStore(subscribeToMount, () => true, () => false);
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const htmlElement = document.documentElement;
@@ -41,6 +43,26 @@ export default function Navigation() {
     localStorage.setItem("theme", newTheme);
     window.dispatchEvent(new Event(themeChangeEvent));
   };
+
+  const isSecondaryActive = pathname.includes("/calculator") || pathname.includes("/media");
+
+  useEffect(() => {
+    if (!isMoreOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (moreRef.current && !moreRef.current.contains(event.target as Node)) {
+        setIsMoreOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMoreOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMoreOpen]);
 
   if (!mounted) return null;
 
@@ -74,15 +96,6 @@ export default function Navigation() {
       </Link>
 
       <Link
-        href="/calculator"
-        className={`${styles.navItem} ${pathname.includes("/calculator") ? styles.active : ""}`}
-        aria-current={pathname.includes("/calculator") ? "page" : undefined}
-      >
-        <Calculator size={24} />
-        <span className={styles.label}>Calculadora</span>
-      </Link>
-
-      <Link
         href="/pages/inventory"
         className={`${styles.navItem} ${pathname.includes("/inventory") ? styles.active : ""}`}
         aria-current={pathname.includes("/inventory") ? "page" : undefined}
@@ -91,24 +104,52 @@ export default function Navigation() {
         <span className={styles.label}>Inventario</span>
       </Link>
 
-      <Link
-        href="/media"
-        className={`${styles.navItem} ${pathname.includes("/media") ? styles.active : ""}`}
-        aria-current={pathname.includes("/media") ? "page" : undefined}
-      >
-        <Images size={24} />
-        <span className={styles.label}>Imágenes</span>
-      </Link>
+      <div className={styles.moreWrapper} ref={moreRef}>
+        <button
+          type="button"
+          onClick={() => setIsMoreOpen((open) => !open)}
+          className={`${styles.navItem} ${isMoreOpen || isSecondaryActive ? styles.active : ""}`}
+          aria-label="Más opciones"
+          aria-haspopup="menu"
+          aria-expanded={isMoreOpen}
+        >
+          <Menu size={24} />
+          <span className={styles.label}>Más</span>
+        </button>
 
-      <button
-        type="button"
-        onClick={toggleTheme}
-        className={styles.navItem}
-        aria-label={`Cambiar a tema ${theme === "dark" ? "claro" : "oscuro"}`}
-      >
-        {theme === "dark" ? <Sun size={24} /> : <Moon size={24} />}
-        <span className={styles.label}>Tema</span>
-      </button>
+        {isMoreOpen && (
+          <div className={styles.moreMenu} role="menu" onClick={() => setIsMoreOpen(false)}>
+            <Link
+              href="/calculator"
+              role="menuitem"
+              className={`${styles.moreItem} ${pathname.includes("/calculator") ? styles.moreItemActive : ""}`}
+              aria-current={pathname.includes("/calculator") ? "page" : undefined}
+            >
+              <Calculator size={20} />
+              Calculadora
+            </Link>
+            <Link
+              href="/media"
+              role="menuitem"
+              className={`${styles.moreItem} ${pathname.includes("/media") ? styles.moreItemActive : ""}`}
+              aria-current={pathname.includes("/media") ? "page" : undefined}
+            >
+              <Images size={20} />
+              Imágenes
+            </Link>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={toggleTheme}
+              className={styles.moreItem}
+              aria-label={`Cambiar a tema ${theme === "dark" ? "claro" : "oscuro"}`}
+            >
+              {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+              {theme === "dark" ? "Tema claro" : "Tema oscuro"}
+            </button>
+          </div>
+        )}
+      </div>
     </footer>
   );
 }
