@@ -4,6 +4,7 @@ import type {
   EventDailySales,
   EventFigurePriceRanking,
   EventPerformance,
+  EventRankingPiece,
   EventSalesRanking,
 } from "@/types/events";
 
@@ -35,12 +36,11 @@ type ProductIdentity = {
   series: string;
 };
 
-type MutableRanking = {
-  name: string;
-  unitsSold: number;
-  salesTotal: number;
-  grossProfit: number | null;
+type MutableRanking = Omit<EventSalesRanking, "pieces"> & {
+  pieces: Map<string, EventRankingPiece>;
 };
+
+type RankingPieceInfo = { id: string; name: string; series: string };
 
 type MutableFigurePriceRanking = EventFigurePriceRanking;
 
@@ -57,11 +57,19 @@ function stringValue(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+const saleDateFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Mexico_City",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 function getSaleDate(sale: SaleRecord): string {
   const createdAt = stringValue(sale.created_at);
   const date = createdAt || stringValue(sale.fecha);
   const parsed = new Date(date);
-  return Number.isNaN(parsed.getTime()) ? "Sin fecha" : parsed.toISOString().slice(0, 10);
+  // Se agrupa por día local (no UTC) para que las ventas de la noche no caigan al día siguiente
+  return Number.isNaN(parsed.getTime()) ? "Sin fecha" : saleDateFormatter.format(parsed);
 }
 
 async function fetchAllSales(
@@ -70,13 +78,26 @@ async function fetchAllSales(
 ): Promise<SaleRecord[]> {
   const sales: SaleRecord[] = [];
 
+  const salesColumns = "id, total, ganancia, cantidad, costo_unitario, fecha, created_at, personaje, serie, items";
+
   for (let offset = 0; ; offset += pageSize) {
-    const { data, error } = await client
+    // card_fee solo existe después de aplicar la migración de comisiones
+    let query: { data: unknown[] | null; error: { message: string } | null } = await client
       .from("sales")
-      .select("id, total, ganancia, cantidad, costo_unitario, fecha, created_at, personaje, serie, items")
+      .select(`${salesColumns}, card_fee`)
       .eq("event_id", eventId)
       .order("created_at", { ascending: true })
       .range(offset, offset + pageSize - 1);
+
+    if (query.error && /card_fee/i.test(query.error.message)) {
+      query = await client
+        .from("sales")
+        .select(salesColumns)
+        .eq("event_id", eventId)
+        .order("created_at", { ascending: true })
+        .range(offset, offset + pageSize - 1);
+    }
+    const { data, error } = query;
 
     if (error) {
       throw new Error(`No se pudieron cargar las ventas del evento: ${error.message}`);
@@ -162,13 +183,15 @@ function addRanking(
   name: string,
   quantity: number,
   revenue: number,
-  grossProfit: number | null
+  grossProfit: number | null,
+  piece: RankingPieceInfo
 ) {
   const current = rankings.get(name) ?? {
     name,
     unitsSold: 0,
     salesTotal: 0,
     grossProfit: 0,
+    pieces: new Map<string, EventRankingPiece>(),
   };
   current.unitsSold += quantity;
   current.salesTotal += revenue;
@@ -177,11 +200,26 @@ function addRanking(
       ? null
       : current.grossProfit + grossProfit;
   }
+  const currentPiece = current.pieces.get(piece.id) ?? {
+    ...piece,
+    unitsSold: 0,
+    salesTotal: 0,
+  };
+  currentPiece.unitsSold += quantity;
+  currentPiece.salesTotal += revenue;
+  current.pieces.set(piece.id, currentPiece);
   rankings.set(name, current);
 }
 
 function sortedRankings(rankings: Map<string, MutableRanking>): EventSalesRanking[] {
   return [...rankings.values()]
+    .map((ranking) => ({
+      ...ranking,
+      pieces: [...ranking.pieces.values()].sort((first, second) =>
+        second.unitsSold - first.unitsSold ||
+        first.name.localeCompare(second.name, "es-MX")
+      ),
+    }))
     .sort((first, second) =>
       second.unitsSold - first.unitsSold ||
       second.salesTotal - first.salesTotal ||
@@ -224,6 +262,7 @@ function emptyPerformance(): EventPerformance {
   return {
     salesTotal: 0,
     expensesTotal: 0,
+    cardFeesTotal: 0,
     merchandiseCost: 0,
     totalInvestment: 0,
     grossProfit: 0,
@@ -320,8 +359,19 @@ function buildPerformance(
           (saleItems.length === 1 ? stringValue(sale.personaje) : "") ||
           "Sin dato";
 
-        addRanking(seriesRankings, series, quantity, lineRevenue, lineGrossProfit);
-        addRanking(characterRankings, character, quantity, lineRevenue, lineGrossProfit);
+        const pieceName =
+          stringValue(item.productName) ||
+          identity?.character ||
+          stringValue(item.character) ||
+          "Sin dato";
+        const piece = {
+          id: String(item.productId ?? "").trim() || pieceName,
+          name: pieceName,
+          series,
+        };
+
+        addRanking(seriesRankings, series, quantity, lineRevenue, lineGrossProfit, piece);
+        addRanking(characterRankings, character, quantity, lineRevenue, lineGrossProfit, piece);
         if (unitPrice !== null && character !== "Sin dato") {
           const id = String(item.productId ?? "").trim() || character;
           addFigurePrice(figurePriceRankings, id, character, unitPrice, quantity, lineRevenue);
@@ -353,19 +403,26 @@ function buildPerformance(
       merchandiseCost += saleRevenue - legacyProfit;
       if (quantity !== null && quantity > 0) {
         unitsSold += quantity;
+        const legacyPiece = {
+          id: character || "Sin dato",
+          name: character || "Sin dato",
+          series: stringValue(sale.serie) || "Sin dato",
+        };
         addRanking(
           seriesRankings,
           stringValue(sale.serie) || "Sin dato",
           quantity,
           saleRevenue,
-          legacyProfit
+          legacyProfit,
+          legacyPiece
         );
         addRanking(
           characterRankings,
           stringValue(sale.personaje) || "Sin dato",
           quantity,
           saleRevenue,
-          legacyProfit
+          legacyProfit,
+          legacyPiece
         );
       } else {
         incompleteSaleCount += 1;
@@ -374,19 +431,26 @@ function buildPerformance(
       merchandiseCost += quantity * legacyCost;
       unitsSold += quantity;
       incompleteSaleCount += 1;
+      const legacyPiece = {
+        id: character || "Sin dato",
+        name: character || "Sin dato",
+        series: stringValue(sale.serie) || "Sin dato",
+      };
       addRanking(
         seriesRankings,
         stringValue(sale.serie) || "Sin dato",
         quantity,
         saleRevenue,
-        null
+        null,
+        legacyPiece
       );
       addRanking(
         characterRankings,
         stringValue(sale.personaje) || "Sin dato",
         quantity,
         saleRevenue,
-        null
+        null,
+        legacyPiece
       );
     } else {
       incompleteSaleCount += 1;
@@ -397,9 +461,10 @@ function buildPerformance(
     (sum, expense) => sum + (finiteNumber(expense.amount) ?? 0),
     0
   );
+  const cardFeesTotal = sales.reduce((sum, sale) => sum + (finiteNumber(sale.card_fee) ?? 0), 0);
   const totalInvestment = merchandiseCost + expensesTotal;
   const grossProfit = salesTotal - merchandiseCost;
-  const netProfit = grossProfit - expensesTotal;
+  const netProfit = grossProfit - expensesTotal - cardFeesTotal;
   const salesCount = sales.length;
   const dailySales = [...dailySalesMap.values()].sort((first, second) =>
     first.date.localeCompare(second.date, "es-MX")
@@ -408,6 +473,7 @@ function buildPerformance(
   return {
     salesTotal,
     expensesTotal,
+    cardFeesTotal,
     merchandiseCost,
     totalInvestment,
     grossProfit,

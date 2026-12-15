@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { Check, ChevronDown, Plus, Search, X } from "lucide-react";
+import { getNextConsecutiveCode } from "./AddInventoryModal.logic";
 import type { AddInventoryModalProps } from "./AddInventoryModal.logic";
 import styles from "./AddInventoryModal.module.scss";
 import Spinner from "@/components/Spinner";
@@ -230,12 +231,13 @@ export default function AddInventoryModal({
   copyingItem,
   categoryOptions,
   seriesOptions,
+  inventoryItems = [],
 }: AddInventoryModalProps) {
   const sourceItem = editingItem ?? copyingItem;
   const [formData, setFormData] = useState(() => sourceItem
     ? {
         ...emptyForm,
-        code: editingItem?.code ?? "",
+        code: editingItem?.code ?? (copyingItem ? getNextConsecutiveCode(copyingItem, inventoryItems) : ""),
         name: sourceItem.name,
         shortDescription: sourceItem.shortDescription === "Artículo disponible"
           ? ""

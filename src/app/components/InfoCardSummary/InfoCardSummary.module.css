@@ -5,7 +5,7 @@
   /* DYNAMIC COLORS - CHANGE WITH THEME */
   border: 1px solid var(--border-color);
   background: var(--surface);
-  border-radius: 0.5em;
+  border-radius: var(--component-border-radius);
   padding: 0.8em;
   /* Smooth transition when theme changes */
   transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;

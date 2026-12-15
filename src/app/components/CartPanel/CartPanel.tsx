@@ -2,6 +2,7 @@
 
 import type { CartPanelProps } from "./CartPanel.logic";
 import { useState } from "react";
+import { CreditCard } from "lucide-react";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { isRemateProduct } from "@/services/pos";
 import { formatCartCurrency, formatCartPriceInput, useCartPriceDrafts } from "./CartPanel.logic";
@@ -19,9 +20,12 @@ export default function CartPanel({
   onClose,
   onOpen,
   total,
+  payment,
+  onChangePayment,
+  paymentFee,
 }: CartPanelProps) {
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const { priceDrafts, updateDraft, commitDraft, clearDraft } =
+  const { priceDrafts, startDraft, updateDraft, clearDraft } =
     useCartPriceDrafts(onChangePrice);
   const [isClearConfirmOpen, setIsClearConfirmOpen] = useState(false);
   const changeQuantity = (productId: string, quantity: number) => {
@@ -46,22 +50,22 @@ export default function CartPanel({
           color: "var(--text-primary)",
           boxShadow: "0 25px 50px -12px rgba(109, 40, 217, 0.3)",
         }}
-        className="fixed bottom-24 md:bottom-4 left-1/2 z-40 flex w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 items-center gap-2 rounded-2xl border px-4 py-3 text-left backdrop-blur transition hover:shadow-lg"
+        className="fixed bottom-[7.5rem] md:bottom-4 left-1/2 z-40 flex w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 items-center gap-2 rounded-2xl border px-3 py-2.5 text-left backdrop-blur transition hover:shadow-lg"
       >
         <button
           type="button"
           onClick={onOpen}
-          className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left"
+          className="flex min-w-0 flex-1 items-center gap-2 text-left"
         >
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-lg">🛒</div>
-            <div>
-              <p className="text-sm font-black leading-none">Ver Carrito de Compra</p>
-              <p className="mt-1 text-[11px]" style={{ color: "rgba(255, 255, 255, 0.7)" }}>{itemCount} artículos seleccionados</p>
-            </div>
+          <span aria-hidden="true" style={{ fontSize: "2rem", lineHeight: 1 }}>🛒</span>
+          <span aria-hidden="true" className="h-9 w-px shrink-0 bg-white/40" />
+          <div className="min-w-0">
+            <p className="truncate text-base font-black leading-none" style={{ color: "#ffffff" }}>{formatCartCurrency(total)}</p>
+            <p className="mt-1 truncate text-[11px]" style={{ color: "rgba(255, 255, 255, 0.75)" }}>
+              {itemCount} {itemCount === 1 ? "artículo" : "artículos"}
+              {payment?.method === "card" && paymentFee ? ` · Recibes ${formatCartCurrency(paymentFee.net)}` : ""}
+            </p>
           </div>
-
-          <p className="text-xl font-black">{formatCartCurrency(total)}</p>
         </button>
 
         <div className={styles.previewActions}>
@@ -78,6 +82,17 @@ export default function CartPanel({
               <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
             </svg>
           </button>
+          {payment && onChangePayment && (
+            <button
+              type="button"
+              onClick={() => onChangePayment({ method: payment.method === "card" ? "cash" : "card", installments: 1 })}
+              className={`${styles.previewCardBtn} ${payment.method === "card" ? styles.previewCardActive : ""}`}
+              aria-label="Pagar con tarjeta"
+              aria-pressed={payment.method === "card"}
+            >
+              <CreditCard size={16} aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             onClick={onCheckout}
@@ -89,7 +104,7 @@ export default function CartPanel({
             {isCheckingOut ? (
               <span className={styles.spinner} aria-hidden="true" />
             ) : (
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             )}
@@ -158,8 +173,9 @@ export default function CartPanel({
                             ? priceDrafts[item.productId]
                             : formatCartPriceInput(item.unitPrice ?? product.price)
                         }
-                        onChange={(event) => updateDraft(item.productId, parseFloat(event.target.value) || 0)}
-                        onBlur={() => commitDraft(item.productId)}
+                        onFocus={() => startDraft(item.productId)}
+                        onChange={(event) => updateDraft(item.productId, event.target.value)}
+                        onBlur={() => clearDraft(item.productId)}
                         className={styles.priceInput}
                       />
 
@@ -212,6 +228,39 @@ export default function CartPanel({
       </div>
 
       <div className={styles.panelFooter}>
+        {payment && onChangePayment && (
+          <div className={styles.paymentSection}>
+            <div className={styles.paymentMethods} role="group" aria-label="Forma de pago">
+              <button
+                type="button"
+                className={`${styles.paymentOption} ${payment.method === "card" ? styles.paymentActive : ""}`}
+                aria-pressed={payment.method === "card"}
+                onClick={() => onChangePayment({ method: payment.method === "card" ? "cash" : "card", installments: 1 })}
+              >
+                <CreditCard size={16} aria-hidden="true" />
+                Tarjeta (Clip)
+              </button>
+            </div>
+
+            {payment.method === "card" && (
+              <>
+                {paymentFee && (
+                  <dl className={styles.feeSummary}>
+                    <div>
+                      <dt>Comisión Clip ({paymentFee.effectivePercent.toFixed(2)}% con IVA)</dt>
+                      <dd>-{formatCartCurrency(paymentFee.total)}</dd>
+                    </div>
+                    <div>
+                      <dt>Recibes</dt>
+                      <dd>{formatCartCurrency(paymentFee.net)}</dd>
+                    </div>
+                  </dl>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
         <div className={styles.totalRow}>
           <span>Total a Cobrar:</span>
           <span style={{ color: "var(--accent-success)" }}>{formatCartCurrency(total)}</span>

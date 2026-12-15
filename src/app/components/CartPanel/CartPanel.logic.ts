@@ -1,4 +1,5 @@
 import type { CartItem, Product } from "@/types/store";
+import type { CardFeeBreakdown, PaymentSelection } from "@/services/card-fees";
 import { useState } from "react";
 
 export type CartPanelProps = {
@@ -15,29 +16,39 @@ export type CartPanelProps = {
   subtotal: number;
   tax: number;
   total: number;
+  payment?: PaymentSelection;
+  onChangePayment?: (payment: PaymentSelection) => void;
+  paymentFee?: CardFeeBreakdown;
 };
 
-// Hook para manejar cambios de precio temporal antes de confirmar
 export function useCartPriceDrafts(onChangePrice: (productId: string, price: number) => void) {
-  const [priceDrafts, setPriceDrafts] = useState<Record<string, number>>({});
+  const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
+
+  const clearDraft = (productId: string) => {
+    setPriceDrafts((prev) => {
+      const next = { ...prev };
+      delete next[productId];
+      return next;
+    });
+  };
 
   return {
     priceDrafts,
-    updateDraft: (productId: string, price: number) => {
-      setPriceDrafts((prev) => ({ ...prev, [productId]: price }));
+    // Al enfocar el input se vacía el precio automáticamente
+    startDraft: (productId: string) => {
+      setPriceDrafts((prev) => ({ ...prev, [productId]: "" }));
     },
-    commitDraft: (productId: string) => {
-      if (priceDrafts[productId] !== undefined) {
-        onChangePrice(productId, priceDrafts[productId]);
+    updateDraft: (productId: string, value: string) => {
+      setPriceDrafts((prev) => ({ ...prev, [productId]: value }));
+      const draft = value.trim();
+      if (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(draft)) {
+        const price = Number(draft);
+        if (Number.isFinite(price)) {
+          onChangePrice(productId, price);
+        }
       }
     },
-    clearDraft: (productId: string) => {
-      setPriceDrafts((prev) => {
-        const next = { ...prev };
-        delete next[productId];
-        return next;
-      });
-    },
+    clearDraft,
   };
 }
 

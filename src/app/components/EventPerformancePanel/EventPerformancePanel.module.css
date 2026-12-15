@@ -1,120 +1,104 @@
-.scope {
-  margin-top: 1em;
-  border-radius: 2em;
-  border: 1px solid var(--border-color);
-  padding: 1em;
-  background: var(--surface);
-  transition: all 150ms ease-in-out;
-}
-.scope .header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5em;
-}
-.scope .header .headerInfo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25em;
-  flex: 1;
-}
-.scope .header .headerInfo .headerLabel {
-  font-size: 0.75em;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.125em;
-  color: var(--accent-primary);
-}
-.scope .header .headerInfo .headerTitle {
-  margin-top: 0.25em;
-  font-size: 1.125em;
-  font-weight: 900;
-  line-height: 1.2;
-  color: var(--text-primary);
-}
-.scope .header .toggleButton {
+.balanceButton {
   flex-shrink: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
-  background: var(--surface-hover);
-  border: 1px solid var(--border-color);
-  border-radius: 0.375em;
-  color: var(--text-primary);
+  gap: 0.25em;
+  border-radius: var(--component-border-radius);
+  border: 1px solid transparent;
+  padding: 0.25em 1em;
+  font-size: 0.875em;
+  font-weight: 900;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 150ms ease-in-out;
 }
-.scope .header .toggleButton:hover {
-  border-color: var(--accent-primary);
-  background: var(--accent-primary);
-  color: white;
+.balanceButton svg {
+  transition: transform 150ms ease-in-out;
 }
-.scope .header .toggleButton:focus {
-  outline: none;
-  border-color: var(--accent-primary);
-}
-.scope .balance, .scope .balanceNegative, .scope .balancePositive {
-  font-size: 1.125em;
-  font-weight: 900;
-  white-space: nowrap;
-  order: 2;
-}
-.scope .balancePositive {
+.balanceButton.positive {
+  border-color: var(--accent-success);
+  background: rgba(34, 197, 94, 0.1);
   color: var(--accent-success);
 }
-.scope .balanceNegative {
+.balanceButton.negative {
+  border-color: var(--accent-warning);
+  background: rgba(234, 179, 8, 0.1);
   color: var(--accent-warning);
 }
-.scope .error {
-  margin-top: 1.5em;
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.breakdown {
+  flex: 0 0 100%;
+  margin-top: 0.5em;
   padding: 0.5em;
-  border-radius: 0.375em;
+  border-radius: var(--component-border-radius);
+  border: 1px solid var(--border-color);
+  background: var(--surface);
+}
+
+.warning {
+  margin-top: 0.5em;
+  font-size: 0.75em;
+  color: var(--accent-warning);
+}
+
+.error {
+  padding: 0.5em;
+  border-radius: var(--component-border-radius);
   background: rgba(239, 68, 68, 0.1);
   font-size: 0.875em;
   color: var(--accent-error);
 }
-.scope .loading {
-  margin-top: 1.5em;
-  font-size: 0.875em;
-  color: var(--text-tertiary);
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
 }
-.scope .metricsContainer {
-  margin-top: 1em;
+
+.metricsContainer {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5em;
 }
-.scope .metricsContainer .metricBox {
+
+.metricBox {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25em;
   justify-content: space-between;
   width: 45%;
 }
-.scope .metricsContainer .metricBox .metricLabel {
+
+.metricLabel {
   font-size: 0.75em;
   color: var(--text-tertiary);
   font-weight: 600;
 }
-.scope .metricsContainer .metricBox .metricValue, .scope .metricsContainer .metricBox .metricValueWarning, .scope .metricsContainer .metricBox .metricValueSuccess {
+
+.metricValue, .metricValueWarning, .metricValueSuccess {
   font-size: 1em;
   font-weight: 700;
   color: var(--text-primary);
 }
-.scope .metricsContainer .metricBox .metricValueSuccess {
+
+.metricValueSuccess {
   color: var(--accent-success);
 }
-.scope .metricsContainer .metricBox .metricValueWarning {
+
+.metricValueWarning {
   color: var(--accent-warning);
 }
-.scope .progressSection {
+
+.progressSection {
   margin-top: 1em;
 }
-.scope .progressSection .progressLabel {
+
+.progressLabel {
   display: flex;
   justify-content: space-between;
   gap: 0.5em;
@@ -122,32 +106,67 @@
   color: var(--text-tertiary);
   margin-bottom: 0.5em;
 }
-.scope .progressSection .progressBar {
+
+.progressBar {
   height: 0.5rem;
   overflow: hidden;
-  border-radius: 9999px;
+  border-radius: var(--component-border-radius);
   background: var(--border-color);
 }
-.scope .progressSection .progressBar .progressFill {
+
+.progressFill {
   height: 100%;
-  border-radius: 9999px;
+  border-radius: var(--component-border-radius);
   background: var(--accent-success);
   transition: width 300ms ease-in-out;
 }
 
 @media (min-width: 768px) {
-  .scope {
-    padding: 1.5em;
-  }
-  .scope .header .headerInfo .headerTitle {
-    font-size: 1.25em;
-  }
-  .scope .metricsContainer {
+  .metricsContainer {
     gap: 1em;
   }
 }
 @media (min-width: 1024px) {
-  .scope .metricsContainer {
+  .metricsContainer {
     gap: 1.5em;
+  }
+}
+@media (min-width: 768px) {
+  .balanceButton {
+    height: auto;
+  }
+  .breakdown {
+    position: absolute;
+    top: calc(100% + 0.5em);
+    right: 0;
+    z-index: 30;
+    flex: none;
+    width: min(32rem, 100vw - 2rem);
+    margin-top: 0;
+    padding: 1em;
+    background: var(--surface);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  }
+  .metricsContainer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    -moz-column-gap: 1.5em;
+         column-gap: 1.5em;
+    row-gap: 0.5em;
+  }
+  .metricBox {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5em;
+    width: auto;
+    padding: 0.25em 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .metricLabel {
+    line-height: 1.3;
+  }
+  .metricValue, .metricValueSuccess, .metricValueWarning {
+    white-space: nowrap;
+    text-align: right;
   }
 }/*# sourceMappingURL=EventPerformancePanel.module.css.map */

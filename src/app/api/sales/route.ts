@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { fetchSalesFromSupabase } from "@/services/sales";
 import { fetchProductsFromSupabase } from "@/services/catalog";
+import {
+  calculatePaymentFee,
+  canOfferMsi,
+  isValidInstallments,
+  sanitizeCardFeeConfig,
+  MSI_MIN_AMOUNT,
+} from "@/services/card-fees";
 import type { Product } from "@/types/store";
 
 const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -22,6 +29,8 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       cart?: Array<{ productId: string; quantity: number; unitPrice?: number; price?: number; note?: string }>;
       eventId?: string;
+      payment?: { method?: string; installments?: number };
+      feeConfig?: unknown;
     };
 
     if (!supabaseUrl || !supabaseServiceRoleKey) {
@@ -146,6 +155,54 @@ export async function POST(request: Request) {
       };
     });
 
+    const total = saleItems.reduce(
+      (sum, item) => sum + Number(item.unitPrice ?? 0) * Number(item.quantity ?? 0),
+      0
+    );
+    const totalCost = saleItems.reduce(
+      (sum, item) => sum + Number(item.costo_unitario ?? 0) * Number(item.quantity ?? 0),
+      0
+    );
+
+    const paymentMethod = body.payment?.method === "card" ? "card" : "cash";
+    const installments = paymentMethod === "card" ? Number(body.payment?.installments ?? 1) : 1;
+    if (!isValidInstallments(installments)) {
+      return NextResponse.json(
+        { ok: false, message: "El plazo de meses sin intereses no es válido." },
+        { status: 400 }
+      );
+    }
+    if (installments > 1 && !canOfferMsi(total)) {
+      return NextResponse.json(
+        { ok: false, message: `Los meses sin intereses requieren una venta mínima de $${MSI_MIN_AMOUNT}.` },
+        { status: 400 }
+      );
+    }
+    const cardFee = calculatePaymentFee(
+      total,
+      { method: paymentMethod, installments },
+      sanitizeCardFeeConfig(body.feeConfig)
+    ).total;
+
+    if (paymentMethod === "card") {
+      const { error: paymentSchemaError } = await client
+        .from("sales")
+        .select("payment_method, card_fee, installments")
+        .limit(1);
+
+      if (paymentSchemaError) {
+        console.error("Card fee columns are unavailable:", paymentSchemaError);
+        return NextResponse.json(
+          {
+            ok: false,
+            message:
+              "No se puede registrar el cobro con tarjeta porque Supabase aún no tiene las columnas de comisión. Ejecuta la migración 20261215_add_sale_card_fees.sql.",
+          },
+          { status: 503 }
+        );
+      }
+    }
+
     for (const item of cart) {
       const productId = String(item.productId ?? "");
       const product = productMap.get(productId);
@@ -168,15 +225,6 @@ export async function POST(request: Request) {
       }
     }
 
-    const total = saleItems.reduce(
-      (sum, item) => sum + Number(item.unitPrice ?? 0) * Number(item.quantity ?? 0),
-      0
-    );
-    const totalCost = saleItems.reduce(
-      (sum, item) => sum + Number(item.costo_unitario ?? 0) * Number(item.quantity ?? 0),
-      0
-    );
-
     const saleId = `sale-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     const now = new Date();
     const firstLine = saleItems[0];
@@ -189,13 +237,19 @@ export async function POST(request: Request) {
       precio_venta_unitario: firstLine ? Number(firstLine.unitPrice ?? 0) : 0,
       costo_unitario: firstLine ? Number(firstLine.costo_unitario ?? 0) : 0,
       total,
-      ganancia: total - totalCost,
+      ganancia: total - totalCost - cardFee,
       fecha: now.toLocaleDateString("en-CA"),
       hora: now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }),
       event_id: eventId,
       created_at: now.toISOString(),
     };
-    const salePayload = { ...legacySalePayload, items: saleItems };
+    const salePayload = {
+      ...legacySalePayload,
+      items: saleItems,
+      ...(paymentMethod === "card"
+        ? { payment_method: "card", card_fee: cardFee, installments }
+        : {}),
+    };
 
     const { data: createdSale, error: saleError } = await client
       .from("sales")

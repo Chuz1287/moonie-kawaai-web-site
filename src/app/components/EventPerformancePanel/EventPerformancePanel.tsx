@@ -94,6 +94,12 @@ export default function EventPerformancePanel({ model }: { model: PosDashboardMo
                   </p>
                 </div>
                 <div className={styles.metricBox}>
+                  <p className={styles.metricLabel}>Comisiones de tarjeta</p>
+                  <p className={styles.metricValue}>
+                    {formatPosCurrency(eventPerformance.cardFeesTotal)}
+                  </p>
+                </div>
+                <div className={styles.metricBox}>
                   <p className={styles.metricLabel}>Margen neto sobre ventas</p>
                   <p className={styles.metricValue}>
                     {formatPercent(eventPerformance.netMarginPercent)}

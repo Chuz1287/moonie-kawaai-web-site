@@ -104,7 +104,6 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  height: stretch;
   gap: 0.5rem;
   transition: $transition-theme;
 
@@ -189,6 +188,9 @@
     gap: $gap-tablet;
 
     .titleBlock {
+      flex-shrink: 0;
+      white-space: nowrap;
+
       .badge {
         font-size: $badge-tablet;
       }
@@ -214,6 +216,16 @@
   }
 
   .eventSection {
+    position: relative;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    min-width: 0;
+
+    .eventSelect {
+      max-width: 18rem;
+    }
+
     .eventLabel {
       font-size: $badge-tablet;
     }

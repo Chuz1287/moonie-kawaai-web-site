@@ -258,6 +258,7 @@ export default function InventoryPage() {
             copyingItem={copyingItem}
             categoryOptions={categoryOptions}
             seriesOptions={seriesOptions}
+            inventoryItems={model.items}
             onSubmit={async (item, productId) => {
               if (productId) {
                 await model.handleEditItem(productId, item);

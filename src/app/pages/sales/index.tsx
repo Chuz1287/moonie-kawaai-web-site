@@ -1,6 +1,7 @@
 "use client";
 
 import Portal from "@/components/Portal";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import SaleEditDialog from "@/components/SaleEditDialog";
 import SalesFilters from "@/components/SalesFilters";
 import SalesHeader from "@/components/SalesHeader";
@@ -66,6 +67,14 @@ export default function SalesHistoryPage() {
       <Portal>
         <SaleEditDialog model={model} />
       </Portal>
+      <ConfirmDialog
+        open={model.saleToDelete !== null}
+        title="¿Eliminar venta?"
+        message={model.deleteMessage}
+        confirmLabel="Eliminar"
+        onConfirm={() => void model.confirmDelete()}
+        onCancel={model.cancelDelete}
+      />
     </main>
   );
 }

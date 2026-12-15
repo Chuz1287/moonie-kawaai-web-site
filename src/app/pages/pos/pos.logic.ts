@@ -13,6 +13,15 @@ import type { CartItem, Product } from "@/types/store";
 import type { EventPerformance } from "@/types/events";
 import { useToast } from "@/components/Toast";
 import { compareProductsBySeriesAndCode } from "@/lib/product-order";
+import {
+  DEFAULT_CARD_FEE_CONFIG,
+  DEFAULT_PAYMENT,
+  calculatePaymentFee,
+  canOfferMsi,
+  loadCardFeeConfig,
+  type CardFeeConfig,
+  type PaymentSelection,
+} from "@/services/card-fees";
 
 // Catalog utilities
 function normalizeCatalogSearchText(value: string): string {
@@ -104,7 +113,13 @@ export function usePosDashboard() {
   const [isLoadingEvents, setIsLoadingEvents] = useState(true);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [payment, setPayment] = useState<PaymentSelection>(DEFAULT_PAYMENT);
+  const [feeConfig, setFeeConfig] = useState<CardFeeConfig>(DEFAULT_CARD_FEE_CONFIG);
   const checkoutInFlight = useRef(false);
+
+  useEffect(() => {
+    setFeeConfig(loadCardFeeConfig());
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -260,6 +275,18 @@ export function usePosDashboard() {
     [cart, productCatalog]
   );
   const hasCartItems = cart.length > 0;
+  // MSI solo aplica desde el monto mínimo; si el total baja, se cobra en una exhibición
+  const effectivePayment = useMemo<PaymentSelection>(
+    () =>
+      payment.method === "card" && payment.installments > 1 && !canOfferMsi(totals.total)
+        ? { method: "card", installments: 1 }
+        : payment,
+    [payment, totals.total]
+  );
+  const paymentFee = useMemo(
+    () => calculatePaymentFee(totals.total, effectivePayment, feeConfig),
+    [totals.total, effectivePayment, feeConfig]
+  );
   const { showToast } = useToast();
   const handleAddToCart = (product: { id: string; name: string; stock?: number }) => {
     const stockLimit = Math.max(0, Number(product.stock ?? 0));
@@ -315,6 +342,8 @@ export function usePosDashboard() {
         body: JSON.stringify({
           eventId: selectedEvent || "default",
           cart,
+          payment: effectivePayment,
+          feeConfig,
         }),
       });
       const payload = (await response.json()) as {
@@ -345,6 +374,7 @@ export function usePosDashboard() {
       setStatus(payload.message ?? "Venta registrada y stock actualizado en vivo.");
       showToast("Venta confirmada", "success");
       setCart([]);
+      setPayment(DEFAULT_PAYMENT);
       setIsCartOpen(false);
     } catch (error) {
       console.error("Checkout sync failed", error);
@@ -412,6 +442,10 @@ export function usePosDashboard() {
     isLoadingEvents,
     isCartOpen,
     isCheckingOut,
+    payment: effectivePayment,
+    setPayment,
+    paymentFee,
+    feeConfig,
     setIsCartOpen,
     filteredProducts,
     inventorySummary,

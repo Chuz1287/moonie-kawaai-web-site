@@ -3,16 +3,31 @@
 import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { CalendarDays, ShoppingCart, TrendingUp, Package, Images, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { CalendarDays, Calculator, ShoppingCart, TrendingUp, Package, Images, Moon, Sun, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import AppVersion from "../AppVersion";
 import packageJson from "../../../../package.json";
 import styles from "./SideMenu.module.scss";
 
 const SIDEBAR_STORAGE_KEY = "moonie_kawaai_sidebar_open";
 const sidebarChangeEvent = "moonie-sidebar-change";
+// Mismo evento que usa Navigation, que es quien aplica la clase al <html>
+const themeChangeEvent = "moonie-theme-change";
 
 function subscribeToMount() {
   return () => {};
+}
+
+function subscribeToTheme(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(themeChangeEvent, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(themeChangeEvent, callback);
+  };
+}
+
+function readTheme(): "light" | "dark" {
+  return localStorage.getItem("theme") === "light" ? "light" : "dark";
 }
 
 function subscribeToSidebar(callback: () => void) {
@@ -32,6 +47,7 @@ const menuItems = [
   { href: "/", label: "POS", match: "/pos", icon: ShoppingCart },
   { href: "/events", label: "Eventos", match: "/events", icon: CalendarDays },
   { href: "/sales", label: "Ventas", match: "/sales", icon: TrendingUp },
+  { href: "/calculator", label: "Calculadora", match: "/calculator", icon: Calculator },
   { href: "/pages/inventory", label: "Inventario", match: "/inventory", icon: Package },
   { href: "/media", label: "Imágenes", match: "/media", icon: Images },
 ];
@@ -40,7 +56,12 @@ export default function SideMenu() {
   const pathname = usePathname();
   const isOpen = useSyncExternalStore(subscribeToSidebar, readSidebarState, () => true);
   const mounted = useSyncExternalStore(subscribeToMount, () => true, () => false);
+  const theme = useSyncExternalStore(subscribeToTheme, readTheme, () => "dark");
 
+  const toggleTheme = () => {
+    localStorage.setItem("theme", theme === "dark" ? "light" : "dark");
+    window.dispatchEvent(new Event(themeChangeEvent));
+  };
   const toggleSidebar = () => {
     const next = !isOpen;
     localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "open" : "closed");
@@ -86,6 +107,17 @@ export default function SideMenu() {
               );
             })}
           </nav>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className={`${styles.navItem} ${styles.themeButton}`}
+            aria-label={`Cambiar a tema ${theme === "dark" ? "claro" : "oscuro"}`}
+            title={`Cambiar a tema ${theme === "dark" ? "claro" : "oscuro"}`}
+          >
+            {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+            <span className={styles.label}>{theme === "dark" ? "Tema claro" : "Tema oscuro"}</span>
+          </button>
 
           <AppVersion version={packageJson.version} className={styles.version} />
         </div>

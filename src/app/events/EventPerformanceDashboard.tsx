@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { RefreshCw, X } from "lucide-react";
+import { ChevronRight, RefreshCw, X } from "lucide-react";
 import type {
   EventDailySales,
   EventFigurePriceRanking,
@@ -46,11 +46,13 @@ function RankingChart({
   items,
   showAll = false,
   onViewMore,
+  onSelectItem,
 }: {
   title: string;
   items: EventSalesRanking[];
   showAll?: boolean;
   onViewMore?: () => void;
+  onSelectItem?: (item: EventSalesRanking) => void;
 }) {
   const visibleItems = showAll ? items : items.slice(0, 5);
   const maxUnits = Math.max(0, ...visibleItems.map((item) => item.unitsSold));
@@ -62,21 +64,34 @@ function RankingChart({
         <ol className={styles.chartList}>
           {visibleItems.map((item) => (
             <li key={item.name} className={styles.chartItem}>
-              <div className={styles.chartItemHeader}>
-                <span className={styles.chartName}>{item.name}</span>
-                <span className={styles.chartValue}>{item.unitsSold} pz</span>
-              </div>
-              <span
-                className={styles.chartTrack}
-                role="img"
-                aria-label={`${item.unitsSold} unidades vendidas`}
+              <button
+                type="button"
+                className={styles.chartItemButton}
+                onClick={() => onSelectItem?.(item)}
+                aria-label={`Ver piezas de ${item.name}`}
               >
+                <div className={styles.chartItemHeader}>
+                  <span className={styles.chartName}>{item.name}</span>
+                  <span className={styles.chartValue}>{item.unitsSold} pz</span>
+                </div>
                 <span
-                  className={styles.chartBar}
-                  style={{ width: `${maxUnits > 0 ? (item.unitsSold / maxUnits) * 100 : 0}%` }}
-                />
-              </span>
-              <span className={styles.chartRevenue}>{formatCurrency(item.salesTotal)} en ventas</span>
+                  className={styles.chartTrack}
+                  role="img"
+                  aria-label={`${item.unitsSold} unidades vendidas`}
+                >
+                  <span
+                    className={styles.chartBar}
+                    style={{ width: `${maxUnits > 0 ? (item.unitsSold / maxUnits) * 100 : 0}%` }}
+                  />
+                </span>
+                <span className={styles.chartRevenue}>
+                  {formatCurrency(item.salesTotal)} en ventas
+                  <span className={styles.chartHint}>
+                    Ver piezas
+                    <ChevronRight size={14} aria-hidden="true" />
+                  </span>
+                </span>
+              </button>
             </li>
           ))}
         </ol>
@@ -253,6 +268,7 @@ export default function EventPerformanceDashboard({
     error?: string;
   } | null>(null);
   const [activeDetail, setActiveDetail] = useState<DashboardDetail | null>(null);
+  const [selectedRanking, setSelectedRanking] = useState<EventSalesRanking | null>(null);
   const requestKey = `${eventId}:${refreshKey}:${manualRefreshKey}`;
 
   useEffect(() => {
@@ -400,6 +416,7 @@ export default function EventPerformanceDashboard({
             <div><span>Ticket promedio</span><strong>{formatCurrency(performance.averageTicket)}</strong></div>
             <div><span>Costo de mercancía</span><strong>{formatCurrency(performance.merchandiseCost)}</strong></div>
             <div><span>Gastos del evento</span><strong>{formatCurrency(performance.expensesTotal)}</strong></div>
+            <div><span>Comisiones de tarjeta</span><strong>{formatCurrency(performance.cardFeesTotal)}</strong></div>
           </div>
 
           {performance.incompleteSaleCount > 0 && (
@@ -414,11 +431,13 @@ export default function EventPerformanceDashboard({
               title="Series más vendidas"
               items={performance.topSeries}
               onViewMore={() => setActiveDetail("series")}
+              onSelectItem={setSelectedRanking}
             />
             <RankingChart
               title="Personajes más vendidos"
               items={performance.topCharacters}
               onViewMore={() => setActiveDetail("characters")}
+              onSelectItem={setSelectedRanking}
             />
             <TicketAverageChart
               items={dailyTicketAverages}
@@ -462,10 +481,10 @@ export default function EventPerformanceDashboard({
                 </button>
               </header>
               {activeDetail === "series" && (
-                <RankingChart title={detailTitle} items={performance.topSeries} showAll />
+                <RankingChart title={detailTitle} items={performance.topSeries} showAll onSelectItem={setSelectedRanking} />
               )}
               {activeDetail === "characters" && (
-                <RankingChart title={detailTitle} items={performance.topCharacters} showAll />
+                <RankingChart title={detailTitle} items={performance.topCharacters} showAll onSelectItem={setSelectedRanking} />
               )}
               {activeDetail === "ticket-average" && (
                 <TicketAverageChart items={dailyTicketAverages} showAll />
@@ -476,6 +495,50 @@ export default function EventPerformanceDashboard({
               {activeDetail === "daily-sales" && (
                 <DailySalesChart items={performance.dailySales} showAll />
               )}
+            </section>
+          </div>
+        </Portal>
+      )}
+      {selectedRanking && (
+        <Portal>
+          <div
+            className={`${styles.modalOverlay} ${styles.pieceOverlay}`}
+            onClick={() => setSelectedRanking(null)}
+          >
+            <section
+              className={styles.detailModal}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="ranking-pieces-title"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <header className={styles.modalHeader}>
+                <h2 id="ranking-pieces-title">
+                  {selectedRanking.name} · {selectedRanking.unitsSold} pz
+                </h2>
+                <button
+                  type="button"
+                  className={styles.closeButton}
+                  onClick={() => setSelectedRanking(null)}
+                  aria-label="Cerrar piezas"
+                >
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </header>
+              <ul className={styles.pieceList}>
+                {selectedRanking.pieces.map((piece) => (
+                  <li key={piece.id} className={styles.pieceItem}>
+                    <div>
+                      <span className={styles.pieceName}>{piece.name}</span>
+                      <span className={styles.pieceMeta}>{piece.series}</span>
+                    </div>
+                    <div className={styles.pieceNumbers}>
+                      <strong>{piece.unitsSold} pz</strong>
+                      <span>{formatCurrency(piece.salesTotal)}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </section>
           </div>
         </Portal>
