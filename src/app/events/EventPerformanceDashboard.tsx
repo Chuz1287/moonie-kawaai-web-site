@@ -9,6 +9,7 @@ import type {
   EventSalesRanking,
 } from "@/types/events";
 import Portal from "@/components/Portal";
+import CardPaymentsSummary from "@/components/CardPaymentsSummary";
 import styles from "./EventPerformanceDashboard.module.scss";
 
 type EventPerformanceDashboardProps = {
@@ -418,6 +419,8 @@ export default function EventPerformanceDashboard({
             <div><span>Gastos del evento</span><strong>{formatCurrency(performance.expensesTotal)}</strong></div>
             <div><span>Comisiones de tarjeta</span><strong>{formatCurrency(performance.cardFeesTotal)}</strong></div>
           </div>
+
+          <CardPaymentsSummary summary={performance.cardPayments} title="Pagos con tarjeta del evento" />
 
           {performance.incompleteSaleCount > 0 && (
             <p className={styles.warning} role="status">

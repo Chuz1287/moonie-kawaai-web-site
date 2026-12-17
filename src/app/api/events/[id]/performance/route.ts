@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { EMPTY_CARD_PAYMENTS_SUMMARY, summarizeCardPayments } from "@/services/card-fees";
 import type {
   EventDailySales,
   EventFigurePriceRanking,
@@ -84,12 +85,12 @@ async function fetchAllSales(
     // card_fee solo existe después de aplicar la migración de comisiones
     let query: { data: unknown[] | null; error: { message: string } | null } = await client
       .from("sales")
-      .select(`${salesColumns}, card_fee`)
+      .select(`${salesColumns}, card_fee, payment_method, installments`)
       .eq("event_id", eventId)
       .order("created_at", { ascending: true })
       .range(offset, offset + pageSize - 1);
 
-    if (query.error && /card_fee/i.test(query.error.message)) {
+    if (query.error && /card_fee|payment_method|installments/i.test(query.error.message)) {
       query = await client
         .from("sales")
         .select(salesColumns)
@@ -263,6 +264,7 @@ function emptyPerformance(): EventPerformance {
     salesTotal: 0,
     expensesTotal: 0,
     cardFeesTotal: 0,
+    cardPayments: EMPTY_CARD_PAYMENTS_SUMMARY,
     merchandiseCost: 0,
     totalInvestment: 0,
     grossProfit: 0,
@@ -474,6 +476,7 @@ function buildPerformance(
     salesTotal,
     expensesTotal,
     cardFeesTotal,
+    cardPayments: summarizeCardPayments(sales),
     merchandiseCost,
     totalInvestment,
     grossProfit,

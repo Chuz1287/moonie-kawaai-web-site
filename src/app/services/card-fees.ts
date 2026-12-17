@@ -194,3 +194,106 @@ export function calculatePaymentFee(
 export function formatInstallmentsLabel(installments: number): string {
   return installments > 1 ? `${installments} meses sin intereses` : "Una sola exhibición";
 }
+
+export type CardPaymentPlanSummary = {
+  installments: number;
+  salesCount: number;
+  total: number;
+  fees: number;
+  net: number;
+};
+
+export type CardPaymentsSummary = {
+  cardSalesCount: number;
+  cashSalesCount: number;
+  cardTotal: number;
+  cashTotal: number;
+  feesTotal: number;
+  // Lo que se recibe de la terminal después de descontar la comisión
+  netTotal: number;
+  effectiveFeePercent: number;
+  plans: CardPaymentPlanSummary[];
+};
+
+export type CardPaymentSaleInput = Record<string, unknown> & {
+  total?: unknown;
+  payment_method?: unknown;
+  card_fee?: unknown;
+  installments?: unknown;
+};
+
+export const EMPTY_CARD_PAYMENTS_SUMMARY: CardPaymentsSummary = {
+  cardSalesCount: 0,
+  cashSalesCount: 0,
+  cardTotal: 0,
+  cashTotal: 0,
+  feesTotal: 0,
+  netTotal: 0,
+  effectiveFeePercent: 0,
+  plans: [],
+};
+
+function toFiniteNumber(value: unknown): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+// Desglosa las ventas por forma de pago. Las ventas sin `payment_method` (anteriores a la
+// migración de comisiones) cuentan como efectivo.
+export function summarizeCardPayments(sales: CardPaymentSaleInput[]): CardPaymentsSummary {
+  const plans = new Map<number, CardPaymentPlanSummary>();
+  let cardSalesCount = 0;
+  let cashSalesCount = 0;
+  let cardTotal = 0;
+  let cashTotal = 0;
+  let feesTotal = 0;
+
+  for (const sale of sales) {
+    const total = toFiniteNumber(sale.total);
+
+    if (sale.payment_method !== "card") {
+      cashSalesCount += 1;
+      cashTotal += total;
+      continue;
+    }
+
+    const fee = toFiniteNumber(sale.card_fee);
+    const installments = isValidInstallments(toFiniteNumber(sale.installments))
+      ? toFiniteNumber(sale.installments)
+      : 1;
+    const plan = plans.get(installments) ?? {
+      installments,
+      salesCount: 0,
+      total: 0,
+      fees: 0,
+      net: 0,
+    };
+
+    plan.salesCount += 1;
+    plan.total += total;
+    plan.fees += fee;
+    plans.set(installments, plan);
+
+    cardSalesCount += 1;
+    cardTotal += total;
+    feesTotal += fee;
+  }
+
+  return {
+    cardSalesCount,
+    cashSalesCount,
+    cardTotal: round2(cardTotal),
+    cashTotal: round2(cashTotal),
+    feesTotal: round2(feesTotal),
+    netTotal: round2(cardTotal - feesTotal),
+    effectiveFeePercent: cardTotal > 0 ? (feesTotal / cardTotal) * 100 : 0,
+    plans: [...plans.values()]
+      .map((plan) => ({
+        ...plan,
+        total: round2(plan.total),
+        fees: round2(plan.fees),
+        net: round2(plan.total - plan.fees),
+      }))
+      .sort((first, second) => first.installments - second.installments),
+  };
+}

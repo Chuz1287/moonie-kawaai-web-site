@@ -1,0 +1,73 @@
+@use '../../../design-system/_variables' as *;
+
+.scope {
+  padding: $gap-mobile;
+  border-radius: var(--component-border-radius);
+  border: 1px solid var(--border-color);
+  background: var(--surface);
+}
+
+.title {
+  margin: 0 0 $spacing-sm;
+  font-size: $text-sm;
+  font-weight: $font-weight-bold;
+  color: var(--text-primary);
+}
+
+.subtitle {
+  margin: $spacing-md 0 $spacing-sm;
+  font-size: $text-xs;
+  font-weight: $font-weight-semibold;
+  color: var(--text-tertiary);
+}
+
+.metricsContainer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: $gap-mobile;
+  row-gap: $spacing-sm;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.metricBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  padding: $spacing-xs 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.metricLabel {
+  margin: 0;
+  font-size: $text-xs;
+  line-height: 1.3;
+  color: var(--text-tertiary);
+  font-weight: $font-weight-semibold;
+}
+
+.metricValue {
+  margin: 0;
+  font-size: $text-base;
+  font-weight: $font-weight-bold;
+  color: var(--text-primary);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.success {
+  color: var(--accent-success);
+}
+
+.warning {
+  color: var(--accent-warning);
+}
+
+.planFee {
+  font-size: $text-xs;
+  font-weight: $font-weight-semibold;
+  color: var(--accent-warning);
+}
