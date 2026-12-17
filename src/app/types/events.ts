@@ -1,3 +1,5 @@
+import type { CardPaymentsSummary } from "@/services/card-fees";
+
 export type EventRankingPiece = {
   id: string;
   name: string;
@@ -32,6 +34,7 @@ export type EventPerformance = {
   salesTotal: number;
   expensesTotal: number;
   cardFeesTotal: number;
+  cardPayments: CardPaymentsSummary;
   merchandiseCost: number;
   totalInvestment: number;
   grossProfit: number;

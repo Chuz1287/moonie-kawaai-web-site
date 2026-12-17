@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { summarizeCardPayments } from "@/services/card-fees";
 import type { SaleRecord } from "@/services/sales";
 import {
   fetchSalesFromApi,
@@ -181,6 +182,7 @@ export function useSalesHistory() {
     () => matchingSales.reduce((sum, sale) => sum + getSaleProfit(sale), 0),
     [matchingSales]
   );
+  const cardSummary = useMemo(() => summarizeCardPayments(matchingSales), [matchingSales]);
   const displayedCount = viewMode === "tickets" ? matchingSales.length : pieces.length;
   const getEventName = useMemo(
     () => (eventId?: string | null) =>
@@ -321,6 +323,7 @@ export function useSalesHistory() {
     paginatedGroups,
     totalRevenue,
     totalProfit,
+    cardSummary,
     displayedCount,
     getEventName,
     startEditing,

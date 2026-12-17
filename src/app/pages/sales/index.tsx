@@ -1,6 +1,7 @@
 "use client";
 
 import Portal from "@/components/Portal";
+import CardPaymentsSummary from "@/components/CardPaymentsSummary";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import SaleEditDialog from "@/components/SaleEditDialog";
 import SalesFilters from "@/components/SalesFilters";
@@ -54,6 +55,7 @@ export default function SalesHistoryPage() {
           viewMode={model.viewMode}
         />
 
+        <CardPaymentsSummary summary={model.cardSummary} loading={model.loading} />
 
         {model.loading ? (
           <SkeletonRowList count={5} />
