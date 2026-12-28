@@ -1,5 +1,5 @@
-import PosDashboard from "@/pages/pos";
+import PosDashboard from "./dashboard";
 
-export default function Home() {
+export default function PosHomePage() {
   return <PosDashboard />;
 }

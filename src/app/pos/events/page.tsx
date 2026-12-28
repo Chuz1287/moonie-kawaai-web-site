@@ -424,8 +424,8 @@ export default function EventsPage() {
             <h1 className={styles.title}>Eventos</h1>
           </div>
           <div className={styles.navLinks}>
-            <Link href="/sales" className={styles.navLink}>Ventas</Link>
-            <Link href="/" className={styles.navLink}>POS</Link>
+            <Link href="/pos/sales" className={styles.navLink}>Ventas</Link>
+                        <Link href="/pos" className={styles.navLink}>POS</Link>
           </div>
         </header>
 

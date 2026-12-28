@@ -1,5 +1,5 @@
-import type { SalesHistoryModel } from "@/pages/sales/sales.logic";
-import type { DraftLine } from "@/pages/sales/sales.logic";
+import type { SalesHistoryModel } from "@/pos/sales/sales.logic";
+import type { DraftLine } from "@/pos/sales/sales.logic";
 
 export type SaleEditDialogProps = {
   model: SalesHistoryModel;

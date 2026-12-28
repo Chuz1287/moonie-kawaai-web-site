@@ -118,10 +118,10 @@ export default function InventoryPage() {
               <ChevronDown size={16} aria-hidden="true" />
             </summary>
             <div className={styles.catalogOptions}>
-              <Link href="/catalog#precios" className={styles.button}>
+              <Link href="/pos/catalog#precios" className={styles.button}>
                 Preparar PDF web
               </Link>
-              <Link href="/catalog" className={styles.button}>
+              <Link href="/pos/catalog" className={styles.button}>
                 Ver catálogo interactivo
               </Link>
             </div>

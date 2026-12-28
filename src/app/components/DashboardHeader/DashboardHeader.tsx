@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { PosDashboardModel } from "@/pages/pos/pos.logic";
+import type { PosDashboardModel } from "@/pos/dashboard/pos.logic";
 import styles from "./DashboardHeader.module.scss";
 import { SkeletonLine } from "@/components/Skeleton";
 
@@ -24,7 +24,7 @@ export default function DashboardHeader({ model, children }: { model: PosDashboa
           >
             {model.isExportingProducts ? "Preparando Excel..." : "Descargar catálogo (.xlsx)"}
           </button>
-          <Link href="/sales" className={styles.salesLink}>
+          <Link href="/pos/sales" className={styles.salesLink}>
             Ventas
           </Link>
         </div> */}

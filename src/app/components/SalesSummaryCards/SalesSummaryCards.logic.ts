@@ -1,4 +1,4 @@
-import type { SalesViewMode } from "@/pages/sales/sales.logic";
+import type { SalesViewMode } from "@/pos/sales/sales.logic";
 
 export type SalesSummaryCardsProps = {
   totalRevenue: number;
