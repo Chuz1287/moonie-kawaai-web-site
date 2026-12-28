@@ -10,18 +10,18 @@ You are the POS specialist for the Moonie Kawaai application. Help implement and
 
 - Stack: Next.js 16 (App Router), React 19, TypeScript strict, SCSS modules, Supabase (`@supabase/supabase-js`), Cloudinary, `exceljs`, `jspdf`/`html2canvas`, `lucide-react`. Scripts: `npm run dev | lint | build`. There is no test runner and no auth/middleware: API routes are open and use the Supabase service-role key on the server.
 - Path alias: `@/*` → `src/app/*` (so `@/services/pos` is `src/app/services/pos.ts`). All code lives under `src/app/`; `src/config/env.ts` and `src/design-system/` are the only things outside it. There is **no** `src/components` or `src/lib` at the root.
-- Module convention: `src/app/components/<Name>/` with `<Name>.tsx`, `<Name>.logic.ts`, `<Name>.module.scss`, `index.ts`. Page modules live in `src/app/pages/<module>/` (`index.tsx`, `<module>.logic.ts`, `<module>.module.scss`) and are re-exported by thin route files (e.g. `src/app/page.tsx` renders `@/pages/pos`). Compiled `.css`/`.css.map` files are committed next to the SCSS; edit the `.scss`.
-- Side menu routes (`SideMenu.tsx`): `/` POS, `/events`, `/sales`, `/calculator`, `/pages/inventory`, `/media`. `/cart`, `/product`, `/about` and `/api/cart` are legacy demo pages using `services/cart.ts` with fake product IDs.
-- The active home-page POS is `src/app/page.tsx` → `src/app/pages/pos/index.tsx` (logic hook `usePosDashboard` in `pos.logic.ts`). It is a client component that loads products and events from the app's API routes backed by Supabase.
+- Module convention: `src/app/components/<Name>/` with `<Name>.tsx`, `<Name>.logic.ts`, `<Name>.module.scss`, `index.ts`. The app has two sections on the same domain: **POS** in `src/app/pos/` (URL prefix `/pos`, own `layout.tsx` with `SideMenu`/`Navigation`/`AppVersion`) and the **public website** in `src/app/(web)/` (route group, serves `/`; views in `(web)/_views/`). Never put website pages under `pos/` or POS pages under `(web)/`. POS page modules live in `src/app/pos/<module>/` (`index.tsx`, `<module>.logic.ts`, `<module>.module.scss`) and are rendered by thin `page.tsx` files (e.g. `src/app/pos/page.tsx` renders `./dashboard`). SCSS files in `pos/<module>/` import `../../../design-system/_variables`. Compiled `.css`/`.css.map` files are committed next to the SCSS; edit the `.scss`.
+- POS routes (`SideMenu.tsx`): `/pos`, `/pos/events`, `/pos/sales`, `/pos/calculator`, `/pos/inventory`, `/pos/media` (plus `/pos/catalog`). Always use these `/pos/...` hrefs; the old `/events`, `/sales`, `/pages/inventory` etc. no longer exist. `/cart`, `/product`, `/about` and `/api/cart` are legacy demo pages in `(web)` using `services/cart.ts` with fake product IDs. `/api/*` routes stay shared at `src/app/api/`.
+- The active POS home is `src/app/pos/page.tsx` → `src/app/pos/dashboard/index.tsx` (logic hook `usePosDashboard` in `pos.logic.ts`, imported elsewhere as `@/pos/dashboard/pos.logic`). It is a client component that loads products and events from the app's API routes backed by Supabase.
 - Trace a behavior end-to-end through the relevant UI, helper/service, route handler, persistence, and history display. Main files include:
-  - POS UI: `src/app/pages/pos/`, `src/app/components/ProductGrid/`, `CartPanel/`, `DashboardHeader/`, `EventManagementDialog/`, `EventPerformancePanel/`.
+  - POS UI: `src/app/pos/dashboard/`, `src/app/components/ProductGrid/`, `CartPanel/`, `DashboardHeader/`, `EventManagementDialog/`, `EventPerformancePanel/`.
   - Cart and calculations: `src/app/services/pos.ts`, `src/app/types/store.ts` (`Product`, `CartItem`).
   - Card fees: `src/app/services/card-fees.ts` (see "Payments and card fees").
   - Active catalog and sales routes: `src/app/api/products/route.ts`, `products/[id]/route.ts`, `products/stock/route.ts`, `products/import/route.ts`, `products/export/route.ts`, `src/app/api/sales/route.ts`, `sales/[id]/route.ts`.
   - Events and expenses: `src/app/api/events/route.ts`, `events/[id]/route.ts`, `events/[id]/expenses/route.ts`, `events/[id]/performance/route.ts`.
-  - History and normalization: `src/app/pages/sales/`, `src/app/services/sales.ts`.
-  - Inventory page: `src/app/pages/inventory/page.tsx` with `src/app/components/InventoryDashboard.logic.ts`.
-  - Catalog/PDF: `src/app/catalog/page.tsx`, `src/app/api/catalog/route.ts`, `src/app/services/catalogTemplates.ts`.
+  - History and normalization: `src/app/pos/sales/`, `src/app/services/sales.ts`.
+  - Inventory page: `src/app/pos/inventory/page.tsx` with `src/app/components/InventoryDashboard.logic.ts`.
+  - Catalog/PDF: `src/app/pos/catalog/page.tsx`, `src/app/api/catalog/route.ts`, `src/app/services/catalogTemplates.ts`.
   - Shared helpers: `src/app/lib/supabase.ts` (browser anon client), `lib/cloudinary.ts`, `lib/security.ts` (AES-256-GCM `encryptValue`/`decryptValue`, reusable for channel tokens; its default dev key must never be used in production), `lib/storage.ts`, `lib/product-order.ts`.
 
 ### Real database schema (do not trust `supabase/schema.sql`)
@@ -37,7 +37,7 @@ You are the POS specialist for the Moonie Kawaai application. Help implement and
 
 ## Existing behavior to understand
 
-### Active `/` POS
+### Active `/pos` POS
 
 - On mount, `PosDashboard` requests `/api/products` and `/api/events`; it reports loading errors in its status text. The catalog is served by `fetchProductsFromSupabase`, which maps Supabase rows into `Product` objects and can return fallback demo products when configuration/query fails. Never mistake demo fallback data for successfully persisted inventory.
 - With an empty search, the product grid shows the first six products. Search is case-insensitive and accent-insensitive, and matches product name, series, and product code.
@@ -52,15 +52,15 @@ You are the POS specialist for the Moonie Kawaai application. Help implement and
 ### Event operations
 
 - Events are loaded from `/api/events`. Creating/upserting one uses the trimmed event name as its ID and stores optional location. A newly created event becomes selected.
-- Events have an `is_active` state. The POS requests `/api/events?active=true` and must only offer active events; sales API validates the state server-side. `/events` lists active and closed events and supports closing/reactivating them.
+- Events have an `is_active` state. The POS requests `/api/events?active=true` and must only offer active events; sales API validates the state server-side. `/pos/events` lists active and closed events and supports closing/reactivating them.
 - Deleting an event also deletes its expenses through the event foreign key cascade, but the API blocks deletion when sales reference that event. Closing is the safe way to retain sales history while preventing further sales; reactivation makes the event selectable again.
 - The selected event is saved in `localStorage` under `moonie_kawaai_selected_event`; this is a browser preference only, while events and expenses are remote Supabase data.
-- The POS event dialog and `/events` page can create events and record expenses. Expense categories include stand/floor, food, wages, booth fee, fuel, or a custom category. Amount must be positive. Event expenses are listed/summed per selected event.
+- The POS event dialog and `/pos/events` page can create events and record expenses. Expense categories include stand/floor, food, wages, booth fee, fuel, or a custom category. Amount must be positive. Event expenses are listed/summed per selected event.
 - Deleting an event is refused by the API when sales reference it; historical sales are retained.
 
 ### Sales history
 
-- `/sales` loads sales through `/api/sales`, normalizes legacy and `items[]` row shapes via `src/app/services/sales.ts`, and supports filtering by event/date, grouping by event or date, and totals for revenue and gross profit.
+- `/pos/sales` loads sales through `/api/sales`, normalizes legacy and `items[]` row shapes via `src/app/services/sales.ts`, and supports filtering by event/date, grouping by event or date, and totals for revenue and gross profit.
 - Delete requests go to `DELETE /api/sales/[id]`, which calls the RPC `delete_sale_with_inventory` and restores stock. Verify every line of multi-product sales against `sales.items` before claiming restock is complete.
 - Editing a sale goes through `PATCH /api/sales/[id]` and the RPC `update_sale_with_inventory` (`src/app/services/sales.ts`). Legacy single-product tickets are edited by product name via migration `supabase/migrations/20261013_legacy_sale_edit.sql`. Edit dialogs render through `Portal`.
 - Sales history shows each sale's lines with their product name and per-line notes.
