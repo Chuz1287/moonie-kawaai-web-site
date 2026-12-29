@@ -19,6 +19,33 @@ export default function InventoryPage() {
   const model = useInventoryDashboard();
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImporter, setShowImporter] = useState(false);
+  const [excelExporting, setExcelExporting] = useState(false);
+
+  const downloadExcelWithCovers = async () => {
+    setExcelExporting(true);
+    try {
+      const response = await fetch("/api/products/export-with-covers", { cache: "no-store" });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as { message?: string } | null;
+        throw new Error(body?.message ?? "No se pudo generar el Excel con portadas.");
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `productos-con-portada-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (excelError) {
+      console.error("Excel export error:", excelError);
+      window.alert(
+        excelError instanceof Error ? excelError.message : "No se pudo generar el Excel."
+      );
+    } finally {
+      setExcelExporting(false);
+    }
+  };
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [copyingItemId, setCopyingItemId] = useState<string | null>(null);
   const [managedOptions, setManagedOptions] = useState({ categories: [] as string[], series: [] as string[] });
@@ -124,6 +151,15 @@ export default function InventoryPage() {
               <Link href="/pos/catalog" className={styles.button}>
                 Ver catálogo interactivo
               </Link>
+              <button
+                type="button"
+                className={styles.button}
+                onClick={() => void downloadExcelWithCovers()}
+                disabled={excelExporting}
+              >
+                <FileSpreadsheet size={18} aria-hidden="true" />
+                {excelExporting ? "Generando Excel…" : "Excel con portadas"}
+              </button>
             </div>
           </details>
           <details

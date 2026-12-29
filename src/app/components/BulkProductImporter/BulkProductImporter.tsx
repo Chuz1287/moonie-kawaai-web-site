@@ -31,6 +31,7 @@ export default function BulkProductImporter({
   const [includeStock, setIncludeStock] = useState(false);
   const [preview, setPreview] = useState<ProductImportResponse | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
   const [isDragging, setIsDragging] = useState(false);
@@ -136,6 +137,34 @@ export default function BulkProductImporter({
     }
   };
 
+  const downloadProducts = async () => {
+    setIsDownloading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/products/export?inStock=1", { cache: "no-store" });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as { message?: string } | null;
+        throw new Error(body?.message ?? "No se pudo descargar el Excel de productos.");
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `catalogo-productos-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (downloadError) {
+      setError(
+        downloadError instanceof Error
+          ? downloadError.message
+          : "No se pudo descargar el Excel de productos."
+      );
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   const isPreview = preview?.stage === "preview";
   const canApply = Boolean(
     isPreview &&
@@ -191,6 +220,16 @@ export default function BulkProductImporter({
               <X size={20} />
             </button>
           </header>
+
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={() => void downloadProducts()}
+            disabled={isProcessing || isDownloading}
+          >
+            <FileSpreadsheet size={17} aria-hidden="true" />
+            {isDownloading ? "Descargando..." : "Descargar productos con existencias (para actualizar)"}
+          </button>
 
           <fieldset className={styles.modeFieldset} disabled={isProcessing}>
             <legend>¿Qué operación quieres realizar?</legend>

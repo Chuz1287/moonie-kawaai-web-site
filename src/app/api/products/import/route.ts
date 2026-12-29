@@ -33,7 +33,14 @@ const importableColumns = new Map<string, string>([
   ["precio_tik_tok", "precio_tik_tok"],
   ["precio_ml", "precio_ml"],
   ["titulo_publicaciones", "titulo_publicaciones"],
+  ["titulo_tiktok", "titulo_tiktok"],
+  ["titulo_sitio_web", "titulo_sitio_web"],
+  ["slug", "slug"],
+  ["url_amigable", "url_amigable"],
   ["descripcion", "Descripcion"],
+  ["descripcion_tiktok", "descripcion_tiktok"],
+  ["descripcion_ml", "descripcion_ml"],
+  ["descripcion_sitio_web", "descripcion_sitio_web"],
 ]);
 
 type WorkbookRow = {

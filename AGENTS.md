@@ -68,6 +68,14 @@ Cuando el usuario te pida **"Ejecutar Skill de Cloudinary"** o **"Configurar Upl
 - Seguridad: `.env.example` (ignorado por git) contiene llaves que parecen reales; no copiarlas y recomendar rotarlas. Nunca poner secretos en archivos versionados.
 - Idioma: la UI y la documentación están en español.
 
+## SEO y URLs del sitio público
+
+Antes de cambiar rutas públicas, slugs, categorías, series o metadatos, leer `docs/seo-routing.md`. Decisiones vigentes:
+- La URL canónica del producto será `/productos/[slug]`; categorías y series organizan la navegación, no forman parte de la URL canónica del producto.
+- El slug se administra en el producto, debe ser único y estable; no regenerarlo automáticamente al cambiar el nombre. Si cambia un slug ya publicado, conservar una redirección permanente desde la URL anterior.
+- Las páginas de categoría y serie deben tener rutas propias y enlazar a los productos; mantener una sola URL canónica por página.
+- Las páginas dinámicas de producto deben entregar su contenido principal y metadatos desde el servidor, con enlaces canónicos y sitemap coherentes. El sitio público está en español (`es-MX`).
+
 ## 🛒 7. SKILL: CONEXIÓN CON MARKETPLACES (MERCADO LIBRE / TIKTOK SHOP)
 
 Cuando el usuario pida conectar tiendas externas, sincronizar inventario o precios por canal, usa el skill `.github/skills/marketplace-sync/SKILL.md` y el diseño completo en `docs/marketplace-integration.md` (léelo antes de programar).
