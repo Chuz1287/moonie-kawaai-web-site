@@ -3,10 +3,15 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { CalendarDays, Calculator, ShoppingCart, TrendingUp, Package, Images, Menu, Moon, Sun } from "lucide-react";
+import { CalendarDays, Calculator, ShoppingCart, TrendingUp, Package, Images, Menu, Moon, Sun, Download } from "lucide-react";
 import styles from "./Navigation.module.scss";
 
 const themeChangeEvent = "moonie-theme-change";
+
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+};
 
 function subscribeToMount() {
   return () => {};
@@ -21,6 +26,23 @@ function subscribeToTheme(callback: () => void) {
   };
 }
 
+function subscribeToInstallStatus(callback: () => void) {
+  const displayMode = window.matchMedia("(display-mode: standalone)");
+  displayMode.addEventListener("change", callback);
+  window.addEventListener("appinstalled", callback);
+  return () => {
+    displayMode.removeEventListener("change", callback);
+    window.removeEventListener("appinstalled", callback);
+  };
+}
+
+function readInstallStatus() {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    ("standalone" in navigator && navigator.standalone === true)
+  );
+}
+
 function readTheme(): "light" | "dark" {
   return localStorage.getItem("theme") === "light" ? "light" : "dark";
 }
@@ -30,7 +52,16 @@ export default function Navigation() {
   const theme = useSyncExternalStore(subscribeToTheme, readTheme, () => "dark");
   const mounted = useSyncExternalStore(subscribeToMount, () => true, () => false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installedFromEvent, setInstalledFromEvent] = useState(false);
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
+  const isRunningAsInstalledApp = useSyncExternalStore(
+    subscribeToInstallStatus,
+    readInstallStatus,
+    () => false
+  );
+  const isInstalled = installedFromEvent || isRunningAsInstalledApp;
 
   useEffect(() => {
     const htmlElement = document.documentElement;
@@ -38,11 +69,56 @@ export default function Navigation() {
     htmlElement.classList.add(theme);
   }, [theme]);
 
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as BeforeInstallPromptEvent);
+    };
+    const handleAppInstalled = () => {
+      setInstalledFromEvent(true);
+      setInstallPrompt(null);
+      setShowInstallHelp(false);
+    };
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    window.addEventListener("appinstalled", handleAppInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", handleAppInstalled);
+    };
+  }, []);
+
   const toggleTheme = () => {
     const newTheme = theme === "dark" ? "light" : "dark";
     localStorage.setItem("theme", newTheme);
     window.dispatchEvent(new Event(themeChangeEvent));
   };
+
+  const handleInstall = async () => {
+    if (!installPrompt) {
+      setShowInstallHelp((show) => !show);
+      return;
+    }
+
+    try {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      setInstallPrompt(null);
+      if (choice.outcome === "accepted") {
+        setInstalledFromEvent(true);
+        setShowInstallHelp(false);
+      } else {
+        setShowInstallHelp(true);
+      }
+    } catch (error) {
+      console.error("No se pudo abrir la instalación de la PWA", error);
+      setInstallPrompt(null);
+      setShowInstallHelp(true);
+    }
+  };
+
+  const isIosDevice =
+    typeof navigator !== "undefined" && /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
   const isSecondaryActive = pathname.startsWith("/pos/calculator") || pathname.startsWith("/pos/media");
 
@@ -147,6 +223,27 @@ export default function Navigation() {
               {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
               {theme === "dark" ? "Tema claro" : "Tema oscuro"}
             </button>
+            {!isInstalled && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  void handleInstall();
+                }}
+                className={styles.moreItem}
+              >
+                <Download size={20} />
+                Instalar aplicación
+              </button>
+            )}
+            {showInstallHelp && !isInstalled && (
+              <p className={styles.installHelp} role="status">
+                {isIosDevice
+                  ? "En Safari, toca Compartir y elige “Agregar a pantalla de inicio”."
+                  : "Abre el menú del navegador (⋮) y elige “Instalar aplicación” o “Agregar a pantalla de inicio”."}
+              </p>
+            )}
           </div>
         )}
       </div>
