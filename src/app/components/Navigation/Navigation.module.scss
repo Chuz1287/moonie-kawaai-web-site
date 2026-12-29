@@ -140,6 +140,16 @@
   color: var(--accent-primary);
 }
 
+.installHelp {
+  margin: 0.25rem 0.35rem 0.35rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--component-border-radius);
+  background: var(--background);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
 // ─── TABLET+ (Ocultar bottom nav) ────────────────────────────────
 @media (min-width: $tablet) {
   .bottomNav {
