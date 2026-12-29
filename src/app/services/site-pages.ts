@@ -73,6 +73,14 @@ function failure(error: { code?: string; message: string }): { ok: false; status
       message: "Falta la tabla site_pages. Ejecuta supabase/migrations/20261231_add_site_pages.sql.",
     };
   }
+  if (error.code === "42501") {
+    console.error("Site pages permission denied:", error.message);
+    return {
+      ok: false,
+      status: 503,
+      message: "Faltan permisos para site_pages. Ejecuta supabase/migrations/20270101_grant_site_pages_service_role.sql y verifica la llave de servicio.",
+    };
+  }
   return { ok: false, status: 500, message: error.message };
 }
 

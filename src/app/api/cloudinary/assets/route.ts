@@ -106,10 +106,11 @@ async function cloudinaryError(response: Response): Promise<string> {
 async function fetchProductAssets(
   cloudName: string,
   apiKey: string,
-  apiSecret: string
-): Promise<CloudinaryAsset[]> {
+  apiSecret: string,
+  page?: { cursor?: string }
+): Promise<{ assets: CloudinaryAsset[]; nextCursor?: string }> {
   const assets: CloudinaryAsset[] = [];
-  let nextCursor: string | undefined;
+  let nextCursor = page?.cursor;
 
   do {
     const body: Record<string, string> = {
@@ -138,9 +139,9 @@ async function fetchProductAssets(
     const result = (await response.json()) as CloudinaryResponse;
     assets.push(...(result.resources ?? []));
     nextCursor = result.next_cursor;
-  } while (nextCursor);
+  } while (!page && nextCursor);
 
-  return assets;
+  return { assets, nextCursor };
 }
 
 async function collectFolderPaths(
@@ -238,11 +239,15 @@ async function deleteCloudinaryAssets(
   return { deleted, errors };
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const params = new URL(request.url).searchParams;
+    const page = params.get("view") === "picker"
+      ? { cursor: params.get("cursor") || undefined }
+      : undefined;
     const { cloudName, apiKey, apiSecret } = getCloudinaryCredentials();
-    const assets = await fetchProductAssets(cloudName, apiKey, apiSecret);
-    return NextResponse.json({ assets });
+    const { assets, nextCursor } = await fetchProductAssets(cloudName, apiKey, apiSecret, page);
+    return NextResponse.json(page ? { assets, nextCursor } : { assets });
   } catch (error) {
     console.error("Cloudinary asset listing failed:", error);
     return NextResponse.json(
@@ -459,7 +464,7 @@ export async function DELETE(request: Request) {
 
     const folderPrefixes = [...folderRoots].map((folder) => `${folder}/`);
     const folderAssetIds = folderRoots.length
-      ? (await fetchProductAssets(cloudName, apiKey, apiSecret))
+      ? (await fetchProductAssets(cloudName, apiKey, apiSecret)).assets
           .filter((asset) => {
             const assetFolder =
               asset.asset_folder ??

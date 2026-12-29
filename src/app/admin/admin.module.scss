@@ -386,6 +386,50 @@
   font-size: 0.875rem;
 }
 
+.mediaDialog {
+  position: fixed;
+  inset: 0;
+  width: min(52rem, calc(100% - 2rem));
+  max-height: 85dvh;
+  margin: auto;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--component-border-radius);
+  background: var(--surface);
+  color: var(--text-primary);
+  overflow: auto;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 65%);
+  }
+}
+
+.mediaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0.75rem 0;
+  list-style: none;
+}
+
+.mediaChoice {
+  width: 100%;
+  padding: 0.375rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--component-border-radius);
+  background: var(--background);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+
+  img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+}
+
 .alert {
   border: 1px solid rgba(244, 63, 94, 0.4);
   background: rgba(244, 63, 94, 0.1);

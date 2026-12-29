@@ -6,6 +6,7 @@ import type { SiteBlock } from "@/types/site-content";
 type Props = {
   block: SiteBlock;
   onChange: (block: SiteBlock) => void;
+  openImagePicker: (choose: (url: string) => void) => void;
 };
 
 type TextFieldProps = {
@@ -29,7 +30,7 @@ function TextField({ label, value, onChange, multiline, placeholder }: TextField
   );
 }
 
-export default function BlockFields({ block, onChange }: Props) {
+export default function BlockFields({ block, onChange, openImagePicker }: Props) {
   switch (block.type) {
     case "hero":
       return (
@@ -37,6 +38,9 @@ export default function BlockFields({ block, onChange }: Props) {
           <TextField label="Título (H1)" value={block.heading} onChange={(heading) => onChange({ ...block, heading })} />
           <TextField label="Subtítulo" value={block.subheading} onChange={(subheading) => onChange({ ...block, subheading })} />
           <TextField label="Imagen (URL)" value={block.image} onChange={(image) => onChange({ ...block, image })} />
+          <button type="button" className={styles.secondaryButton} onClick={() => openImagePicker((image) => onChange({ ...block, image }))}>
+            Elegir de Cloudinary
+          </button>
           <TextField label="Texto del botón" value={block.ctaLabel} onChange={(ctaLabel) => onChange({ ...block, ctaLabel })} />
           <TextField label="Enlace del botón" value={block.ctaHref} placeholder="/productos" onChange={(ctaHref) => onChange({ ...block, ctaHref })} />
         </>
@@ -54,6 +58,9 @@ export default function BlockFields({ block, onChange }: Props) {
           <TextField label="Título" value={block.heading} onChange={(heading) => onChange({ ...block, heading })} />
           <TextField label="Texto" multiline value={block.body} onChange={(body) => onChange({ ...block, body })} />
           <TextField label="Imagen (URL)" value={block.image} onChange={(image) => onChange({ ...block, image })} />
+          <button type="button" className={styles.secondaryButton} onClick={() => openImagePicker((image) => onChange({ ...block, image }))}>
+            Elegir de Cloudinary
+          </button>
           <TextField label="Texto alternativo (SEO)" value={block.imageAlt} onChange={(imageAlt) => onChange({ ...block, imageAlt })} />
           <label className={styles.field}>
             <span>Posición de la imagen</span>

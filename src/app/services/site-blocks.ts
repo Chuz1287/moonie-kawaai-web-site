@@ -50,6 +50,11 @@ function link(value: unknown): string {
   return href === "" || href.startsWith("/") || /^https?:\/\//i.test(href) ? href : "";
 }
 
+function imageUrl(value: unknown): string {
+  const url = typeof value === "string" ? value.trim() : "";
+  return url.startsWith("/") || /^https?:\/\//i.test(url) ? url : "";
+}
+
 function sanitizeBlock(raw: unknown): SiteBlock | null {
   if (!raw || typeof raw !== "object") return null;
   const block = raw as Record<string, unknown>;
@@ -62,7 +67,7 @@ function sanitizeBlock(raw: unknown): SiteBlock | null {
         type: "hero",
         heading: text(block.heading, 160),
         subheading: text(block.subheading, 300),
-        image: link(block.image),
+        image: imageUrl(block.image),
         ctaLabel: text(block.ctaLabel, 60),
         ctaHref: link(block.ctaHref),
       };
@@ -74,7 +79,7 @@ function sanitizeBlock(raw: unknown): SiteBlock | null {
         type: "image_text",
         heading: text(block.heading, 160),
         body: text(block.body, 5000),
-        image: link(block.image),
+        image: imageUrl(block.image),
         imageAlt: text(block.imageAlt, 160),
         imagePosition: block.imagePosition === "right" ? "right" : "left",
       };
@@ -140,7 +145,7 @@ export function validatePageInput(raw: unknown): PageValidation {
       title,
       seoTitle: text(body.seoTitle, 70),
       seoDescription: text(body.seoDescription, 170),
-      ogImage: link(body.ogImage),
+      ogImage: imageUrl(body.ogImage),
       noindex: body.noindex === true,
       blocks: sanitizeBlocks(body.blocks),
       status: body.status === "published" ? "published" : "draft",

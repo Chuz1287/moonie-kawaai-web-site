@@ -51,6 +51,12 @@ La URL legible ayuda a personas y buscadores a comprender el contenido, pero por
 - El detalle actual carga el producto en el cliente después del montaje. Al implementar las páginas SEO, mover la carga y los metadatos al servidor de acuerdo con las convenciones de la versión de Next.js instalada.
 - Revisar también el idioma HTML y la generación de sitemap/robots al cerrar la implementación pública.
 
+## Contenido editorial
+
+- Aplicar [la migración de páginas](../supabase/migrations/20261231_add_site_pages.sql) y después [la de permisos](../supabase/migrations/20270101_grant_site_pages_service_role.sql) en el proyecto Supabase que usa la aplicación. El editor de `/admin` guarda el contenido en `site_pages` a través de `/api/site-pages`; la llave de servicio se configura solo en el servidor.
+- Para la portada, el bloque de imagen y texto o la imagen para compartir, usar **Elegir de Cloudinary**. El selector reutiliza la biblioteca de productos y solo guarda la URL de entrega. Busca entre las imágenes cargadas; **Cargar más imágenes** consulta la siguiente página.
+- Antes de exponer el CMS en un dominio público, proteger tanto el panel como todas sus rutas de administración.
+
 ## Referencias
 
 - [Google Search Central: estructura de URLs](https://developers.google.com/search/docs/crawling-indexing/url-structure)

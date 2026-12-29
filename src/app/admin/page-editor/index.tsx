@@ -6,6 +6,7 @@ import styles from "../admin.module.scss";
 import { pagePath } from "@/services/site-blocks";
 import { SITE_BLOCK_LABELS, type SiteBlockType } from "@/types/site-content";
 import BlockFields from "./BlockFields";
+import CloudinaryPicker, { useCloudinaryPicker } from "./CloudinaryPicker";
 import { usePageEditor } from "./page-editor.logic";
 
 const BLOCK_TYPES = Object.keys(SITE_BLOCK_LABELS) as SiteBlockType[];
@@ -13,10 +14,12 @@ const dateFormat = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeS
 
 export default function PageEditor({ id }: { id: string }) {
   const editor = usePageEditor(id);
+  const picker = useCloudinaryPicker();
   const { page, meta, selected } = editor;
   const selectedBlock = page.blocks.find((block) => block.id === selected);
 
   if (editor.loading) return <p className={styles.muted}>Cargando…</p>;
+  if (!editor.isNew && !meta) return <p className={styles.alert} role="alert">{editor.error}</p>;
 
   return (
     <div className={styles.editor}>
@@ -95,12 +98,12 @@ export default function PageEditor({ id }: { id: string }) {
 
         <section className={styles.editorMain}>
           {selectedBlock ? (
-            <fieldset className={styles.group}>
+            <fieldset className={styles.group} disabled={editor.saving}>
               <legend>{SITE_BLOCK_LABELS[selectedBlock.type]}</legend>
-              <BlockFields block={selectedBlock} onChange={(next) => editor.updateBlock(selectedBlock.id, next)} />
+              <BlockFields block={selectedBlock} onChange={(next) => editor.updateBlock(selectedBlock.id, next)} openImagePicker={picker.open} />
             </fieldset>
           ) : (
-            <fieldset className={styles.group}>
+            <fieldset className={styles.group} disabled={editor.saving}>
               <legend>General y SEO</legend>
               <label className={styles.field}>
                 <span>Título</span>
@@ -128,6 +131,9 @@ export default function PageEditor({ id }: { id: string }) {
                 <span>Imagen para compartir (URL)</span>
                 <input value={page.ogImage} onChange={(event) => editor.updateField("ogImage", event.target.value)} />
               </label>
+              <button type="button" className={styles.secondaryButton} onClick={() => picker.open((url) => editor.updateField("ogImage", url))}>
+                Elegir de Cloudinary
+              </button>
               <label className={styles.check}>
                 <input type="checkbox" checked={page.noindex} onChange={(event) => editor.updateField("noindex", event.target.checked)} />
                 No indexar esta página (noindex)
@@ -156,6 +162,7 @@ export default function PageEditor({ id }: { id: string }) {
           </button>
         </aside>
       </div>
+      <CloudinaryPicker picker={picker} />
     </div>
   );
 }
