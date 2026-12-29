@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { denyUnauthorizedApi } from "@/lib/auth-server";
 import { normalizeCloudinaryPath } from "@/lib/cloudinary-upload-path";
 
 const cloudinaryApiKey = process.env.CLOUDINARY_API_KEY?.trim();
@@ -10,6 +11,8 @@ const cloudinaryCloudName = privateCloudName || publicCloudName;
 const allowedAssetRoot = "moonie-kawaii";
 
 export async function POST(request: Request) {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   if (!cloudinaryApiKey || !cloudinaryApiSecret || !cloudinaryCloudName) {
     return NextResponse.json(
       {

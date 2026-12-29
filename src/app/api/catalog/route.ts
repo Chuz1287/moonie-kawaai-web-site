@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnauthorizedApi } from "@/lib/auth-server";
 import {
   getProductCloudinaryFolder,
   getProductCoverUrl,
@@ -94,6 +95,8 @@ function mapImagesByProduct(
 }
 
 export async function GET() {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   try {
     const products = await fetchProductsFromSupabase();
     const resources = await fetchCloudinaryResources();

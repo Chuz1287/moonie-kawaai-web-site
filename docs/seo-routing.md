@@ -57,7 +57,7 @@ La URL legible ayuda a personas y buscadores a comprender el contenido, pero por
 - Para la portada, el bloque de imagen y texto o la imagen para compartir, usar **Elegir de Cloudinary**. El selector reutiliza la biblioteca de productos y solo guarda la URL de entrega. Busca entre las imágenes cargadas; **Cargar más imágenes** consulta la siguiente página.
 - En `/admin/pages`, las páginas se agrupan en **Publicadas** y **Borradores** y se pueden buscar por título o URL. En `/admin/blocks`, los tipos del editor se agrupan en **Contenido editorial**, **Catálogo** y **Conversión**.
 - Tras aplicar [la migración de colecciones](../supabase/migrations/20270102_add_site_page_collection.sql), cada página puede tener una colección opcional. En **General y SEO**, elige una colección existente o escribe un nombre nuevo y guarda. El filtro **Colección** se combina con el estado y la búsqueda. La colección solo clasifica contenido editorial: no cambia la URL ni las categorías del catálogo.
-- Antes de exponer el CMS en un dominio público, proteger tanto el panel como todas sus rutas de administración.
+- El panel y su API requieren el rol `admin`. Antes de exponer el CMS, sigue la [activación del acceso](./staff-access.md), incluida la migración de permisos.
 
 ## Referencias
 

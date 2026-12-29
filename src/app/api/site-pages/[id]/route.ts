@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
+import { denyUnauthorizedApi } from "@/lib/auth-server";
 import { validatePageInput } from "@/services/site-blocks";
 import { deleteSitePage, getSitePageById, updateSitePage } from "@/services/site-pages";
 
 type Context = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: Context) {
+  const denied = await denyUnauthorizedApi(true);
+  if (denied) return denied;
   const { id } = await params;
   const result = await getSitePageById(id);
   if (!result.ok) {
@@ -14,6 +17,8 @@ export async function GET(_request: Request, { params }: Context) {
 }
 
 export async function PUT(request: Request, { params }: Context) {
+  const denied = await denyUnauthorizedApi(true);
+  if (denied) return denied;
   const { id } = await params;
   const validation = validatePageInput(await request.json().catch(() => null));
   if (!validation.ok) {
@@ -28,6 +33,8 @@ export async function PUT(request: Request, { params }: Context) {
 }
 
 export async function DELETE(_request: Request, { params }: Context) {
+  const denied = await denyUnauthorizedApi(true);
+  if (denied) return denied;
   const { id } = await params;
   const result = await deleteSitePage(id);
   if (!result.ok) {

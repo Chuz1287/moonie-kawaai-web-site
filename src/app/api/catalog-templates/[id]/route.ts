@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnauthorizedApi } from "@/lib/auth-server";
 import {
   CatalogTemplateValidationError,
   deleteCatalogTemplate,
@@ -18,6 +19,8 @@ export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   try {
     const { id } = await params;
     const body = (await request.json()) as CatalogTemplateInput;
@@ -32,6 +35,8 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   try {
     const { id } = await params;
     await deleteCatalogTemplate(id);

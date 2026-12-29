@@ -178,13 +178,13 @@ export async function fetchAllProductRows(
 
 export async function fetchProductsFromSupabase(): Promise<Product[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const anonKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (!url || !anonKey) {
+  if (!url || !key) {
     throw new Error("Supabase no está configurado; no se puede consultar el inventario.");
   }
 
-  const client = createClient(url, anonKey, {
+  const client = createClient(url, key, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
@@ -195,7 +195,13 @@ export async function fetchProductsFromSupabase(): Promise<Product[]> {
 }
 
 export async function getProducts(): Promise<Product[]> {
-  return fetchProductsFromSupabase();
+  const products = await fetchProductsFromSupabase();
+  return products.map((product) => {
+    const publicProduct = { ...product };
+    delete publicProduct.cost;
+    delete publicProduct.compareAtPrice;
+    return publicProduct;
+  });
 }
 
 export async function getFeaturedProducts(): Promise<Product[]> {

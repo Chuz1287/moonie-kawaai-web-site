@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import AddToCartButton from "@/components/common/AddToCartButton";
 import ProductGallery from "@/components/common/ProductGallery";
 import ProductInfo from "@/components/common/ProductInfo";
@@ -8,38 +8,11 @@ import QuantitySelector from "@/components/common/QuantitySelector";
 import type { Product } from "@/types/store";
 
 export type PDPPageProps = {
-  slug: string;
+  product: Product | null;
 };
 
-export default function PDPPage({ slug }: PDPPageProps) {
-  const [product, setProduct] = useState<Product | null>(null);
+export default function PDPPage({ product }: PDPPageProps) {
   const [quantity, setQuantity] = useState(1);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadProduct() {
-      try {
-        const response = await fetch("/api/products");
-        const payload = (await response.json()) as { products?: Product[] };
-
-        if (!cancelled) {
-          const found = (payload.products ?? []).find((item) => item.slug === slug);
-          setProduct(found ?? null);
-        }
-      } catch {
-        if (!cancelled) {
-          setProduct(null);
-        }
-      }
-    }
-
-    void loadProduct();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [slug]);
 
   if (!product) {
     return (

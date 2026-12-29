@@ -218,22 +218,21 @@ export async function fetchSalesFromApi(): Promise<SaleRecord[]> {
 
 export async function fetchSalesFromSupabase(): Promise<SaleRecord[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const anonKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   console.log("[sales service] supabase config", {
     hasUrl: Boolean(url),
-    hasAnonKey: Boolean(anonKey),
+    hasServiceRoleKey: Boolean(key),
     url: url ? url.replace(/\?.*$/, "") : null,
   });
 
-  if (!url || !anonKey) {
+  if (!url || !key) {
     console.error("[sales service] Missing Supabase env values");
     return [];
   }
 
   try {
-    const client = createClient(url, anonKey, {
+    const client = createClient(url, key, {
       auth: {
         persistSession: false,
         autoRefreshToken: false,
@@ -277,7 +276,7 @@ export type SaleMutationResult = {
 
 function getSupabaseCredentials() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   return { url, key };
 }
 

@@ -1,5 +1,6 @@
 import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
+import { denyUnauthorizedApi } from "@/lib/auth-server";
 import { createClient } from "@supabase/supabase-js";
 import { getProductCloudinaryFolder } from "@/lib/cloudinary";
 import {
@@ -13,8 +14,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-const supabaseKey =
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 const IMAGE_SIZE_PX = 100;
 const ROW_HEIGHT_PT = 78;
@@ -77,6 +77,8 @@ async function mapWithConcurrency<T, R>(
 }
 
 export async function GET() {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   if (!supabaseUrl || !supabaseKey) {
     return NextResponse.json({ message: "Supabase no está configurado." }, { status: 500 });
   }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnauthorizedApi } from "@/lib/auth-server";
 import {
   CatalogTemplateValidationError,
   listCatalogTemplates,
@@ -15,6 +16,8 @@ function errorResponse(error: unknown) {
 }
 
 export async function GET() {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   try {
     const templates = await listCatalogTemplates();
     return NextResponse.json({ templates });
@@ -24,6 +27,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   try {
     const body = (await request.json()) as CatalogTemplateInput;
     const template = await createCatalogTemplate(body);

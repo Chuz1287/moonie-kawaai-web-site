@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnauthorizedApi } from "@/lib/auth-server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { EMPTY_CARD_PAYMENTS_SUMMARY, summarizeCardPayments } from "@/services/card-fees";
 import type {
@@ -10,10 +11,7 @@ import type {
 } from "@/types/events";
 
 const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseKey =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  process.env.SUPABASE_ANON_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const pageSize = 1000;
 
 type SaleItem = {
@@ -506,6 +504,8 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   const { id } = await params;
 
   if (!supabaseUrl || !supabaseKey) {

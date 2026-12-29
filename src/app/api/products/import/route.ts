@@ -2,6 +2,7 @@ import ExcelJS from "exceljs";
 import { Readable } from "node:stream";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { denyUnauthorizedApi } from "@/lib/auth-server";
 import type {
   ProductImportIssue,
   ProductImportMode,
@@ -12,7 +13,7 @@ import type {
 export const runtime = "nodejs";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const maxWorkbookBytes = 15 * 1024 * 1024;
 const pageSize = 1000;
 const writeConcurrency = 5;
@@ -370,6 +371,8 @@ async function fetchExistingProducts(): Promise<ExistingProduct[]> {
 }
 
 export async function POST(request: Request) {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   let formData: FormData;
   try {
     formData = await request.formData();

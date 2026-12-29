@@ -1,11 +1,11 @@
 import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
+import { denyUnauthorizedApi } from "@/lib/auth-server";
 import { createClient } from "@supabase/supabase-js";
 import { fetchAllProductRows } from "@/services/catalog";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-const supabaseKey =
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 function toCellValue(value: unknown): string | number | boolean | Date | null {
   if (value === null || value === undefined) {
     return null;
@@ -24,6 +24,8 @@ function toCellValue(value: unknown): string | number | boolean | Date | null {
 }
 
 export async function GET(request: Request) {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   const onlyInStock = new URL(request.url).searchParams.get("inStock") === "1";
   if (!supabaseUrl || !supabaseKey) {
     return NextResponse.json(

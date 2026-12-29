@@ -1,6 +1,6 @@
 {
   "name": "moonie-kawaai-web-site",
-  "version": "0.1.20",
+  "version": "0.1.21",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -12,6 +12,7 @@
     "node": ">=20.9.0"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.116.0",
     "exceljs": "^4.4.0",
     "html2canvas": "^1.4.1",

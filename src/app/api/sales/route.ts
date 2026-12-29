@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnauthorizedApi } from "@/lib/auth-server";
 import { createClient } from "@supabase/supabase-js";
 import { fetchSalesFromSupabase } from "@/services/sales";
 import { fetchProductsFromSupabase } from "@/services/catalog";
@@ -12,10 +13,11 @@ import {
 import type { Product } from "@/types/store";
 
 const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseServiceRoleKey =
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 export async function GET() {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   const sales = await fetchSalesFromSupabase();
 
   return NextResponse.json({
@@ -25,6 +27,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   try {
     const body = (await request.json()) as {
       cart?: Array<{ productId: string; quantity: number; unitPrice?: number; price?: number; note?: string }>;

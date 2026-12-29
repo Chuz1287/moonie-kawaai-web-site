@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { denyUnauthorizedApi } from "@/lib/auth-server";
 import { getCloudinaryCloudName } from "@/lib/cloudinary";
 import { normalizeCloudinaryPath } from "@/lib/cloudinary-upload-path";
 
@@ -240,6 +241,8 @@ async function deleteCloudinaryAssets(
 }
 
 export async function GET(request: Request) {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   try {
     const params = new URL(request.url).searchParams;
     const page = params.get("view") === "picker"
@@ -263,6 +266,8 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   if (!isSameOrigin(request)) {
     return NextResponse.json({ message: "Solicitud no permitida." }, { status: 403 });
   }
@@ -349,6 +354,8 @@ export async function PATCH(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   if (!isSameOrigin(request)) {
     return NextResponse.json({ message: "Solicitud no permitida." }, { status: 403 });
   }
@@ -404,6 +411,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   if (!isSameOrigin(request)) {
     return NextResponse.json({ message: "Solicitud no permitida." }, { status: 403 });
   }

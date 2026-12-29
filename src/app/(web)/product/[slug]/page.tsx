@@ -1,4 +1,5 @@
 import PDPPage from "../../_views/PDPPage";
+import { getProductBySlug } from "@/services/catalog";
 
 export default async function ProductDetailPage({
   params,
@@ -7,5 +8,6 @@ export default async function ProductDetailPage({
 }) {
   const { slug } = await params;
 
-  return <PDPPage slug={slug} />;
+  const product = await getProductBySlug(slug);
+  return <PDPPage product={product ?? null} />;
 }

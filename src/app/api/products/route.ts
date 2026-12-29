@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnauthorizedApi } from "@/lib/auth-server";
 import {
   getCloudinaryCloudName,
   getProductCloudinaryFolder,
@@ -9,10 +10,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Product } from "@/types/store";
 
 const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseKey =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  process.env.SUPABASE_ANON_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 export const dynamic = "force-dynamic";
 
@@ -79,6 +77,8 @@ async function fetchCurrentCoverVersions(): Promise<Map<string, number>> {
 }
 
 export async function GET() {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   let products: Product[];
   try {
     products = await fetchProductsFromSupabase();
@@ -132,6 +132,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const denied = await denyUnauthorizedApi();
+  if (denied) return denied;
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;
