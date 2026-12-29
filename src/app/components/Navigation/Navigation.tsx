@@ -26,6 +26,23 @@ function subscribeToTheme(callback: () => void) {
   };
 }
 
+function subscribeToInstallStatus(callback: () => void) {
+  const displayMode = window.matchMedia("(display-mode: standalone)");
+  displayMode.addEventListener("change", callback);
+  window.addEventListener("appinstalled", callback);
+  return () => {
+    displayMode.removeEventListener("change", callback);
+    window.removeEventListener("appinstalled", callback);
+  };
+}
+
+function readInstallStatus() {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    ("standalone" in navigator && navigator.standalone === true)
+  );
+}
+
 function readTheme(): "light" | "dark" {
   return localStorage.getItem("theme") === "light" ? "light" : "dark";
 }
@@ -36,9 +53,15 @@ export default function Navigation() {
   const mounted = useSyncExternalStore(subscribeToMount, () => true, () => false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(false);
+  const [installedFromEvent, setInstalledFromEvent] = useState(false);
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
+  const isRunningAsInstalledApp = useSyncExternalStore(
+    subscribeToInstallStatus,
+    readInstallStatus,
+    () => false
+  );
+  const isInstalled = installedFromEvent || isRunningAsInstalledApp;
 
   useEffect(() => {
     const htmlElement = document.documentElement;
@@ -47,17 +70,12 @@ export default function Navigation() {
   }, [theme]);
 
   useEffect(() => {
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      ("standalone" in navigator && navigator.standalone === true);
-    setIsInstalled(isStandalone);
-
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
       setInstallPrompt(event as BeforeInstallPromptEvent);
     };
     const handleAppInstalled = () => {
-      setIsInstalled(true);
+      setInstalledFromEvent(true);
       setInstallPrompt(null);
       setShowInstallHelp(false);
     };
@@ -87,7 +105,7 @@ export default function Navigation() {
       const choice = await installPrompt.userChoice;
       setInstallPrompt(null);
       if (choice.outcome === "accepted") {
-        setIsInstalled(true);
+        setInstalledFromEvent(true);
         setShowInstallHelp(false);
       } else {
         setShowInstallHelp(true);

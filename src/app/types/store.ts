@@ -2,6 +2,9 @@ export type Product = {
   id: string;
   code?: string;
   slug: string;
+  webTitle?: string;
+  webDescription?: string;
+  publishedWeb?: boolean;
   name: string;
   description: string;
   shortDescription: string;

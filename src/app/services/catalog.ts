@@ -106,6 +106,9 @@ export function mapSupabaseProduct(row: Record<string, unknown>): Product {
     id: String(row.id ?? slug),
     code,
     slug,
+    webTitle: String(row.titulo_sitio_web ?? "").trim() || undefined,
+    webDescription: String(row.descripcion_sitio_web ?? "").trim() || undefined,
+    publishedWeb: row.publicado_web === true,
     name,
     description: String(
       row.Descripcion ??
