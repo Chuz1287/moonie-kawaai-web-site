@@ -6,6 +6,7 @@ type Row = {
   id: string;
   slug: string;
   title: string;
+  collection: string | null;
   seo_title: string | null;
   seo_description: string | null;
   og_image: string | null;
@@ -17,7 +18,7 @@ type Row = {
 };
 
 const COLUMNS =
-  "id, slug, title, seo_title, seo_description, og_image, noindex, blocks, status, published_at, updated_at";
+  "id, slug, title, collection, seo_title, seo_description, og_image, noindex, blocks, status, published_at, updated_at";
 
 export type SitePageResult<T> =
   | { ok: true; data: T }
@@ -35,6 +36,7 @@ function mapRow(row: Row): SitePage {
     id: row.id,
     slug: row.slug,
     title: row.title,
+    collection: row.collection ?? "",
     seoTitle: row.seo_title ?? "",
     seoDescription: row.seo_description ?? "",
     ogImage: row.og_image ?? "",
@@ -50,6 +52,7 @@ function toRow(input: SitePageInput, previousPublishedAt: string | null) {
   return {
     slug: input.slug,
     title: input.title,
+    collection: input.collection || null,
     seo_title: input.seoTitle || null,
     seo_description: input.seoDescription || null,
     og_image: input.ogImage || null,
@@ -81,6 +84,13 @@ function failure(error: { code?: string; message: string }): { ok: false; status
       message: "Faltan permisos para site_pages. Ejecuta supabase/migrations/20270101_grant_site_pages_service_role.sql y verifica la llave de servicio.",
     };
   }
+  if ((error.code === "42703" || error.code === "PGRST204") && error.message.includes("collection")) {
+    return {
+      ok: false,
+      status: 503,
+      message: "Falta la columna de colección. Ejecuta supabase/migrations/20270102_add_site_page_collection.sql.",
+    };
+  }
   return { ok: false, status: 500, message: error.message };
 }
 
@@ -96,7 +106,7 @@ export async function listSitePages(): Promise<SitePageResult<SitePageSummary[]>
 
   const { data, error } = await client
     .from("site_pages")
-    .select("id, slug, title, status, updated_at")
+    .select("id, slug, title, collection, status, updated_at")
     .order("updated_at", { ascending: false });
   if (error) return failure(error);
 
@@ -106,6 +116,7 @@ export async function listSitePages(): Promise<SitePageResult<SitePageSummary[]>
       id: row.id,
       slug: row.slug,
       title: row.title,
+      collection: row.collection ?? "",
       status: row.status,
       updatedAt: row.updated_at,
     })),

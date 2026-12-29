@@ -1,5 +1,6 @@
 import {
   HOME_PAGE_SLUG,
+  SITE_COLLECTION_MAX_LENGTH,
   type SiteBlock,
   type SiteBlockType,
   type SitePageInput,
@@ -134,15 +135,20 @@ export function validatePageInput(raw: unknown): PageValidation {
   const body = (raw ?? {}) as Record<string, unknown>;
   const title = text(body.title, 160);
   const slug = slugifyPage(text(body.slug, 120) || title);
+  const collection = typeof body.collection === "string" ? body.collection.trim().replace(/\s+/g, " ") : "";
 
   if (!title) return { ok: false, message: "El título es obligatorio." };
   if (!slug) return { ok: false, message: "El slug no es válido." };
+  if ((body.collection != null && typeof body.collection !== "string") || collection.length > SITE_COLLECTION_MAX_LENGTH) {
+    return { ok: false, message: `La colección debe ser un texto de hasta ${SITE_COLLECTION_MAX_LENGTH} caracteres.` };
+  }
 
   return {
     ok: true,
     value: {
       slug,
       title,
+      collection,
       seoTitle: text(body.seoTitle, 70),
       seoDescription: text(body.seoDescription, 170),
       ogImage: imageUrl(body.ogImage),

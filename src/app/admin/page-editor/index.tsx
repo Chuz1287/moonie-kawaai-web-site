@@ -4,7 +4,9 @@ import Link from "next/link";
 import { ArrowDown, ArrowUp, Settings2, Trash2 } from "lucide-react";
 import styles from "../admin.module.scss";
 import { pagePath } from "@/services/site-blocks";
-import { SITE_BLOCK_LABELS, type SiteBlockType } from "@/types/site-content";
+import { SITE_BLOCK_LABELS, SITE_COLLECTION_MAX_LENGTH, type SiteBlockType } from "@/types/site-content";
+import { pageCollections } from "../content-search";
+import { useAdminPages } from "../pages-list/pages-list.logic";
 import BlockFields from "./BlockFields";
 import CloudinaryPicker, { useCloudinaryPicker } from "./CloudinaryPicker";
 import { usePageEditor } from "./page-editor.logic";
@@ -15,6 +17,8 @@ const dateFormat = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeS
 export default function PageEditor({ id }: { id: string }) {
   const editor = usePageEditor(id);
   const picker = useCloudinaryPicker();
+  const { pages, error: collectionsError } = useAdminPages();
+  const collections = pageCollections(pages);
   const { page, meta, selected } = editor;
   const selectedBlock = page.blocks.find((block) => block.id === selected);
 
@@ -109,6 +113,16 @@ export default function PageEditor({ id }: { id: string }) {
                 <span>Título</span>
                 <input value={page.title} maxLength={160} onChange={(event) => editor.updateField("title", event.target.value)} />
               </label>
+              <label className={styles.field}>
+                <span>Colección</span>
+                <input list="page-collections" value={page.collection} maxLength={SITE_COLLECTION_MAX_LENGTH}
+                  onChange={(event) => editor.updateField("collection", event.target.value)} aria-describedby="page-collection-help" />
+                <small id="page-collection-help">Elige una colección o escribe un nombre nuevo. Déjalo vacío si no aplica.</small>
+              </label>
+              <datalist id="page-collections">
+                {collections.map(([key, name]) => <option key={key} value={name} />)}
+              </datalist>
+              {collectionsError && <p className={styles.alert} role="alert">No se pudieron cargar las colecciones: {collectionsError}</p>}
               <label className={styles.field}>
                 <span>Slug (URL: {pagePath(page.slug || "…")})</span>
                 <input value={page.slug} maxLength={80} onChange={(event) => editor.updateField("slug", event.target.value)} />

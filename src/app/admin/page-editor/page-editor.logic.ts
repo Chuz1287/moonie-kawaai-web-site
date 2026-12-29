@@ -8,6 +8,7 @@ import type { SiteBlock, SiteBlockType, SitePage, SitePageInput } from "@/types/
 const EMPTY_PAGE: SitePageInput = {
   slug: "",
   title: "",
+  collection: "",
   seoTitle: "",
   seoDescription: "",
   ogImage: "",
@@ -20,6 +21,7 @@ function toInput(page: SitePage): SitePageInput {
   return {
     slug: page.slug,
     title: page.title,
+    collection: page.collection,
     seoTitle: page.seoTitle,
     seoDescription: page.seoDescription,
     ogImage: page.ogImage,

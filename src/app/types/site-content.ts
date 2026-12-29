@@ -67,6 +67,7 @@ export type SitePage = {
   id: string;
   slug: string;
   title: string;
+  collection: string;
   seoTitle: string;
   seoDescription: string;
   ogImage: string;
@@ -79,10 +80,12 @@ export type SitePage = {
 
 export type SitePageSummary = Pick<
   SitePage,
-  "id" | "slug" | "title" | "status" | "updatedAt"
+  "id" | "slug" | "title" | "collection" | "status" | "updatedAt"
 >;
 
 export type SitePageInput = Omit<SitePage, "id" | "publishedAt" | "updatedAt">;
+
+export const SITE_COLLECTION_MAX_LENGTH = 80;
 
 export const SITE_BLOCK_LABELS: Record<SiteBlockType, string> = {
   hero: "Portada (hero)",
