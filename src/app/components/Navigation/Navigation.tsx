@@ -44,7 +44,7 @@ export default function Navigation() {
     window.dispatchEvent(new Event(themeChangeEvent));
   };
 
-  const isSecondaryActive = pathname.includes("/calculator") || pathname.includes("/media");
+  const isSecondaryActive = pathname.startsWith("/pos/calculator") || pathname.startsWith("/pos/media");
 
   useEffect(() => {
     if (!isMoreOpen) return;
@@ -69,36 +69,36 @@ export default function Navigation() {
   return (
     <footer className={styles.bottomNav}>
       <Link
-        href="/"
-        className={`${styles.navItem} ${pathname.includes("/pos") ? styles.active : ""}`}
-        aria-current={pathname.includes("/pos") ? "page" : undefined}
+        href="/pos"
+        className={`${styles.navItem} ${pathname === "/pos" ? styles.active : ""}`}
+        aria-current={pathname === "/pos" ? "page" : undefined}
       >
         <ShoppingCart size={24} />
         <span className={styles.label}>POS</span>
       </Link>
 
       <Link
-        href="/events"
-        className={`${styles.navItem} ${pathname.includes("/events") ? styles.active : ""}`}
-        aria-current={pathname.includes("/events") ? "page" : undefined}
+        href="/pos/events"
+        className={`${styles.navItem} ${pathname.startsWith("/pos/events") ? styles.active : ""}`}
+        aria-current={pathname.startsWith("/pos/events") ? "page" : undefined}
       >
         <CalendarDays size={24} />
         <span className={styles.label}>Eventos</span>
       </Link>
 
       <Link
-        href="/sales"
-        className={`${styles.navItem} ${pathname.includes("/sales") ? styles.active : ""}`}
-        aria-current={pathname.includes("/sales") ? "page" : undefined}
+        href="/pos/sales"
+        className={`${styles.navItem} ${pathname.startsWith("/pos/sales") ? styles.active : ""}`}
+        aria-current={pathname.startsWith("/pos/sales") ? "page" : undefined}
       >
         <TrendingUp size={24} />
         <span className={styles.label}>Ventas</span>
       </Link>
 
       <Link
-        href="/pages/inventory"
-        className={`${styles.navItem} ${pathname.includes("/inventory") ? styles.active : ""}`}
-        aria-current={pathname.includes("/inventory") ? "page" : undefined}
+        href="/pos/inventory"
+        className={`${styles.navItem} ${pathname.startsWith("/pos/inventory") ? styles.active : ""}`}
+        aria-current={pathname.startsWith("/pos/inventory") ? "page" : undefined}
       >
         <Package size={24} />
         <span className={styles.label}>Inventario</span>
@@ -120,19 +120,19 @@ export default function Navigation() {
         {isMoreOpen && (
           <div className={styles.moreMenu} role="menu" onClick={() => setIsMoreOpen(false)}>
             <Link
-              href="/calculator"
+              href="/pos/calculator"
               role="menuitem"
-              className={`${styles.moreItem} ${pathname.includes("/calculator") ? styles.moreItemActive : ""}`}
-              aria-current={pathname.includes("/calculator") ? "page" : undefined}
+              className={`${styles.moreItem} ${pathname.startsWith("/pos/calculator") ? styles.moreItemActive : ""}`}
+              aria-current={pathname.startsWith("/pos/calculator") ? "page" : undefined}
             >
               <Calculator size={20} />
               Calculadora
             </Link>
             <Link
-              href="/media"
+              href="/pos/media"
               role="menuitem"
-              className={`${styles.moreItem} ${pathname.includes("/media") ? styles.moreItemActive : ""}`}
-              aria-current={pathname.includes("/media") ? "page" : undefined}
+              className={`${styles.moreItem} ${pathname.startsWith("/pos/media") ? styles.moreItemActive : ""}`}
+              aria-current={pathname.startsWith("/pos/media") ? "page" : undefined}
             >
               <Images size={20} />
               Imágenes

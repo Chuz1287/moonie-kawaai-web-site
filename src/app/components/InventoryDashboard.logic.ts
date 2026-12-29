@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
 import type { Product } from "@/types/store";
 import type { InventoryFormValues } from "./AddInventoryModal/AddInventoryModal.logic";
 import { compareProductsBySeriesAndCode } from "@/lib/product-order";
@@ -76,20 +75,21 @@ export function useInventoryDashboard(): InventoryDashboardModel {
 
   const handleAddStock = async (productId: string, quantity: number) => {
     try {
-      if (!supabase) throw new Error("Database not configured");
-      
       const item = items.find((i) => i.id === productId);
       if (!item) throw new Error("Product not found");
 
       const newStock = (item.stock || 0) + quantity;
       if (newStock < 0) throw new Error("Stock cannot be negative");
 
-      const { error: updateError } = await supabase
-        .from("products")
-        .update({ stock: newStock })
-        .eq("id", productId);
-
-      if (updateError) throw new Error(updateError.message);
+      const response = await fetch("/api/products/stock", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId, quantity: newStock, operation: "set" }),
+      });
+      const result = (await response.json()) as { ok?: boolean; message?: string };
+      if (!response.ok || !result.ok) {
+        throw new Error(result.message ?? "No se pudo actualizar el stock.");
+      }
 
       setItems((prev) =>
         prev.map((i) => (i.id === productId ? { ...i, stock: newStock } : i))
@@ -103,14 +103,13 @@ export function useInventoryDashboard(): InventoryDashboardModel {
 
   const handleRemoveItem = async (productId: string) => {
     try {
-      if (!supabase) throw new Error("Database not configured");
-      
-      const { error: deleteError } = await supabase
-        .from("products")
-        .delete()
-        .eq("id", productId);
-
-      if (deleteError) throw new Error(deleteError.message);
+      const response = await fetch(`/api/products/${encodeURIComponent(productId)}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        const result = (await response.json().catch(() => ({}))) as { message?: string };
+        throw new Error(result.message ?? "No se pudo eliminar el producto.");
+      }
 
       setItems((prev) => prev.filter((i) => i.id !== productId));
     } catch (err) {

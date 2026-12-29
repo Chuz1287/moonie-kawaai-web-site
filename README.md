@@ -57,7 +57,7 @@ CLOUDINARY_API_KEY=<api-key>
 CLOUDINARY_API_SECRET=<api-secret>
 ```
 
-La administración de medios está disponible en `/media` y permite navegar por
+La administración de medios está disponible en `/pos/media` y permite navegar por
 las carpetas de productos, cargar imágenes, reemplazar archivos existentes,
 renombrarlas y eliminarlas. El inventario, el POS y el catálogo usan la versión
 vigente de cada portada de Cloudinary para evitar mostrar una copia anterior al

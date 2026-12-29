@@ -1,12 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Outfit, Geist_Mono } from "next/font/google";
 import packageJson from "../../package.json";
 import { ToastProvider } from "@/components/Toast";
 import VersionLogger from "@/components/VersionLogger";
-import Navigation from "@/components/Navigation";
-import SideMenu from "@/components/SideMenu";
-import ScrollToTop from "@/components/ScrollToTop";
-import AppVersion from "@/components/AppVersion";
 import "./globals.css";
 import "./animations.scss";
 
@@ -22,8 +18,21 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Monie Kawaai POS",
-  description: "Offline-first point of sale and sales dashboard",
+  title: "Monie Kawaai",
+  description: "Tienda de figuras y coleccionables Monie Kawaai",
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Moonie POS",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#8b5cf6",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -34,14 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="h-full w-full flex flex-col bg-[var(--background)] text-[var(--foreground)]">
         <VersionLogger version={packageJson.version} />
-        <ToastProvider>
-          <div className="flex flex-1 min-h-0">
-            <SideMenu />
-            <ScrollToTop>{children}</ScrollToTop>
-          </div>
-        </ToastProvider>
-        <Navigation />
-        <AppVersion version={packageJson.version} className="md:hidden" />
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

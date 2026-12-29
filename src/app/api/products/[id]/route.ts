@@ -133,3 +133,31 @@ export async function PATCH(
     return NextResponse.json({ message }, { status: 500 });
   }
 }
+
+export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  if (!/^[1-9]\d*$/.test(id)) {
+    return NextResponse.json({ message: "El identificador del producto no es válido." }, { status: 400 });
+  }
+  if (!supabaseUrl || !supabaseKey) {
+    return NextResponse.json({ message: "Supabase no está configurado." }, { status: 500 });
+  }
+
+  const client = createClient(supabaseUrl, supabaseKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data, error } = await client.from("products").delete().eq("id", id).select("id");
+  if (error) {
+    console.error("Product delete error:", error);
+    return NextResponse.json({ message: `No se pudo eliminar el producto: ${error.message}` }, { status: 500 });
+  }
+  if (!data || data.length === 0) {
+    return NextResponse.json({ message: "El artículo ya no existe en el inventario." }, { status: 404 });
+  }
+
+  return NextResponse.json({ ok: true });
+}

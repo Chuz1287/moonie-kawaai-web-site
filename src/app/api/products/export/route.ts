@@ -5,7 +5,7 @@ import { fetchAllProductRows } from "@/services/catalog";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
 const supabaseKey =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 function toCellValue(value: unknown): string | number | boolean | Date | null {
   if (value === null || value === undefined) {
     return null;
@@ -23,7 +23,8 @@ function toCellValue(value: unknown): string | number | boolean | Date | null {
   return JSON.stringify(value);
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const onlyInStock = new URL(request.url).searchParams.get("inStock") === "1";
   if (!supabaseUrl || !supabaseKey) {
     return NextResponse.json(
       { message: "Supabase no está configurado." },
@@ -38,11 +39,18 @@ export async function GET() {
         autoRefreshToken: false,
       },
     });
-    const products = await fetchAllProductRows(client);
+    const allProducts = await fetchAllProductRows(client);
+    const products = onlyInStock
+      ? allProducts.filter((product) => Number(product.stock) > 0)
+      : allProducts;
 
     if (products.length === 0) {
       return NextResponse.json(
-        { message: "No hay productos en Supabase para exportar." },
+        {
+          message: onlyInStock
+            ? "No hay productos con existencias para exportar."
+            : "No hay productos en Supabase para exportar.",
+        },
         { status: 404 }
       );
     }

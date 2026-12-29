@@ -9,7 +9,7 @@ import {
   getSaleLines,
   isLegacySale,
   saleHasStableProductIds,
-} from "@/pages/sales/sales.logic";
+} from "@/pos/sales/sales.logic";
 import { getSaleProfit, type SaleRecord } from "@/services/sales";
 import styles from "./SalesList.module.scss";
 

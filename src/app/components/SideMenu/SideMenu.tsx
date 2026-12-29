@@ -44,12 +44,12 @@ function readSidebarState() {
 }
 
 const menuItems = [
-  { href: "/", label: "POS", match: "/pos", icon: ShoppingCart },
-  { href: "/events", label: "Eventos", match: "/events", icon: CalendarDays },
-  { href: "/sales", label: "Ventas", match: "/sales", icon: TrendingUp },
-  { href: "/calculator", label: "Calculadora", match: "/calculator", icon: Calculator },
-  { href: "/pages/inventory", label: "Inventario", match: "/inventory", icon: Package },
-  { href: "/media", label: "Imágenes", match: "/media", icon: Images },
+  { href: "/pos", label: "POS", icon: ShoppingCart },
+  { href: "/pos/events", label: "Eventos", icon: CalendarDays },
+  { href: "/pos/sales", label: "Ventas", icon: TrendingUp },
+  { href: "/pos/calculator", label: "Calculadora", icon: Calculator },
+  { href: "/pos/inventory", label: "Inventario", icon: Package },
+  { href: "/pos/media", label: "Imágenes", icon: Images },
 ];
 
 export default function SideMenu() {
@@ -89,7 +89,7 @@ export default function SideMenu() {
 
           <nav className={styles.nav}>
             {menuItems.map((item) => {
-              const isActive = pathname === item.href || pathname.includes(item.match);
+              const isActive = pathname === item.href || (item.href !== "/pos" && pathname.startsWith(item.href));
               const Icon = item.icon;
 
               return (

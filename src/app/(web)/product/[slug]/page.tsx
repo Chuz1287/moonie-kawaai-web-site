@@ -1,4 +1,4 @@
-import PDPPage from "@/pages/products/PDPPage";
+import PDPPage from "../../_views/PDPPage";
 
 export default async function ProductDetailPage({
   params,

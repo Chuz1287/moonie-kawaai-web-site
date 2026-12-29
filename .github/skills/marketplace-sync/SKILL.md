@@ -24,7 +24,7 @@ Fuente de verdad: `docs/marketplace-integration.md`. Léelo antes de escribir c�
 - Rutas: `src/app/api/integrations/[channel]/webhook`, `.../oauth`, `src/app/api/cron/sync`, cada una autenticada (firma del canal o `CRON_SECRET`).
 - Esquema real de `products` en español (`Codigo`, `personaje`, `precio`, `costo`, `stock`); `supabase/schema.sql` está desactualizado. El stock se escribe desde varias rutas y desde el navegador (página de inventario), así que el trigger va en la BD.
 - Tokens cifrados con `encryptValue`/`decryptValue` de `src/app/lib/security.ts` y `SECRET_ENCRYPTION_KEY` real.
-- Si se crea un módulo UI, seguir la estructura `index.ts(x)` + `[Modulo].logic.ts` + `[Modulo].module.scss` en `src/app/components/` o `src/app/pages/`.
+- Si se crea un módulo UI, seguir la estructura `index.ts(x)` + `[Modulo].logic.ts` + `[Modulo].module.scss` en `src/app/components/`, `src/app/pos/<modulo>/` (POS) o `src/app/(web)/` (sitio público).
 - Antes de escribir código Next.js, leer la guía relevante en `node_modules/next/dist/docs/`.
 
 ## Validación

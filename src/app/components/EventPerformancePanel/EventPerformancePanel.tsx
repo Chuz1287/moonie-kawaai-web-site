@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { formatPosCurrency, type PosDashboardModel } from "@/pages/pos/pos.logic";
+import { formatPosCurrency, type PosDashboardModel } from "@/pos/dashboard/pos.logic";
 import { SkeletonLine } from "@/components/Skeleton";
 import styles from "./EventPerformancePanel.module.scss";
 

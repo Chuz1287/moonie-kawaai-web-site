@@ -1,4 +1,4 @@
-import type { EventOption, SalesViewMode } from "@/pages/sales/sales.logic";
+import type { EventOption, SalesViewMode } from "@/pos/sales/sales.logic";
 
 export type SalesFiltersProps = {
   events: EventOption[];

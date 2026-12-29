@@ -12,7 +12,7 @@ import type {
 export const runtime = "nodejs";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const maxWorkbookBytes = 15 * 1024 * 1024;
 const pageSize = 1000;
 const writeConcurrency = 5;
@@ -33,7 +33,14 @@ const importableColumns = new Map<string, string>([
   ["precio_tik_tok", "precio_tik_tok"],
   ["precio_ml", "precio_ml"],
   ["titulo_publicaciones", "titulo_publicaciones"],
+  ["titulo_tiktok", "titulo_tiktok"],
+  ["titulo_sitio_web", "titulo_sitio_web"],
+  ["slug", "slug"],
+  ["url_amigable", "url_amigable"],
   ["descripcion", "Descripcion"],
+  ["descripcion_tiktok", "descripcion_tiktok"],
+  ["descripcion_ml", "descripcion_ml"],
+  ["descripcion_sitio_web", "descripcion_sitio_web"],
 ]);
 
 type WorkbookRow = {

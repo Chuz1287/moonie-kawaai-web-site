@@ -1,6 +1,6 @@
 "use client";
 
-import type { EventOption } from "@/pages/sales/sales.logic";
+import type { EventOption } from "@/pos/sales/sales.logic";
 import type { SalesHeaderProps } from "./SalesHeader.logic";
 import styles from "./SalesHeader.module.scss";
 

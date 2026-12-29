@@ -483,7 +483,7 @@ export default function CatalogPage() {
     return (
       <main className={styles.state} role="alert">
         <p>No se pudo preparar el catálogo: {error}</p>
-        <Link href="/pages/inventory">Volver al inventario</Link>
+        <Link href="/pos/inventory">Volver al inventario</Link>
       </main>
     );
   }
@@ -492,7 +492,7 @@ export default function CatalogPage() {
     return (
       <main className={styles.state}>
         <p>No hay productos con stock e imágenes disponibles para incluir en el catálogo.</p>
-        <Link href="/pages/inventory">Volver al inventario</Link>
+        <Link href="/pos/inventory">Volver al inventario</Link>
       </main>
     );
   }
@@ -500,7 +500,7 @@ export default function CatalogPage() {
   return (
     <main className={`${styles.page} app-enter`}>
       <div className={styles.toolbar}>
-        <Link href="/pages/inventory" className={styles.backLink}>
+        <Link href="/pos/inventory" className={styles.backLink}>
           <ArrowLeft size={17} aria-hidden="true" />
           Inventario
         </Link>
